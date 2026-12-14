@@ -75,6 +75,18 @@ class ProductModel extends Equatable {
     );
   }
 
+  /// The model of an existing [Product], for writing it to a backend.
+  factory ProductModel.fromEntity(Product product) => ProductModel(
+    id: product.id,
+    title: product.title,
+    description: product.description,
+    price: product.price,
+    category: product.category,
+    image: product.image,
+    rating: product.rating,
+    reviewCount: product.reviewCount,
+  );
+
   final int id;
   final String title;
   final String description;
@@ -99,6 +111,19 @@ class ProductModel extends Equatable {
       JsonReader.readInt(json['reviewCount']),
     );
   }
+
+  /// The flat shape stored in backends such as Firestore. [fromJson] reads
+  /// it back.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'price': price,
+    'category': category,
+    'image': image,
+    'rating': rating,
+    'reviewCount': reviewCount,
+  };
 
   Product toEntity() => Product(
     id: id,

@@ -67,6 +67,11 @@ abstract final class AppTheme {
         shape: const StadiumBorder(),
         showCheckmark: false,
         labelStyle: textTheme.labelMedium,
+        // Material uses this for the label of a selected chip. Selected
+        // chips are filled with ink, so their text must be light.
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: AppColors.onInk,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
       ),
       filledButtonTheme: FilledButtonThemeData(

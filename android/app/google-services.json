@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "603107058129",
+    "project_id": "loomgroup-380dc",
+    "storage_bucket": "loomgroup-380dc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:603107058129:android:de667d47d4e2097e9200f0",
+        "android_client_info": {
+          "package_name": "com.loomgroup.loom_group"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAqrU1ZHtS6yvHNh1wIL8F0STfO2olow8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -28,6 +28,11 @@ void main() {
         DataLoadFailure() => 'load',
         DataFormatFailure() => 'format',
         ProductNotFoundFailure() => 'not-found',
+        BackendUnavailableFailure() => 'no-backend',
+        InvalidCredentialsFailure() => 'credentials',
+        PermissionDeniedFailure() => 'permission',
+        TooManyAttemptsFailure() => 'throttled',
+        InvalidInputFailure() => 'input',
         UnexpectedFailure() => 'unexpected',
       };
 

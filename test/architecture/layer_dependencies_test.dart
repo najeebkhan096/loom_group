@@ -76,14 +76,71 @@ void main() {
     expect(violations(presentationFiles, const ['/data/']), isEmpty);
   });
 
-  test('no Firebase or database package is resolved, even transitively', () {
+  test('the shopper app never depends on admin code', () {
+    final shopperFiles = [
+      File('lib/main.dart'),
+      File('lib/app.dart'),
+      ...dartFilesIn('lib/core'),
+      ...dartFilesIn('lib/features/products'),
+    ];
+
+    final found = violations(shopperFiles, const [
+      '/admin/',
+      'admin_auth/',
+      'catalogue_admin/',
+      'main_admin',
+    ]);
+
+    expect(found, isEmpty, reason: 'Admin code must not ship to shoppers.');
+  });
+
+  test('features never depend on an app shell', () {
+    final featureFiles = dartFilesIn('lib/features');
+
+    final found = violations(featureFiles, const [
+      '/admin/',
+      'admin_app.dart',
+      '/app.dart',
+      'main.dart',
+      'main_admin.dart',
+    ]);
+
+    expect(found, isEmpty, reason: 'Shells compose features, not the reverse.');
+  });
+
+  test(
+    'only the data layer, dependency setup and entry points use Firebase',
+    () {
+      bool mayUseFirebase(File file) {
+        final path = file.path.replaceAll(r'\', '/');
+        return path.contains('/data/') ||
+            path.endsWith('_dependencies.dart') ||
+            path == 'lib/core/di/injection_container.dart' ||
+            path.startsWith('lib/core/firebase/') ||
+            path == 'lib/main.dart' ||
+            path == 'lib/main_admin.dart' ||
+            path == 'lib/firebase_options.dart';
+      }
+
+      final found = violations(
+        dartFilesIn('lib').where((file) => !mayUseFirebase(file)),
+        const ['package:firebase', 'package:cloud_firestore'],
+      );
+
+      expect(
+        found,
+        isEmpty,
+        reason: 'Domain and presentation must not know the backend.',
+      );
+    },
+  );
+
+  test('no local database package is resolved, even transitively', () {
     final resolvedPackages = RegExp(r'^  ([a-z0-9_]+):$', multiLine: true)
         .allMatches(File('pubspec.lock').readAsStringSync())
         .map((match) => match.group(1)!);
 
     const bannedPrefixes = [
-      'firebase',
-      'cloud_firestore',
       'sqflite',
       'sqlite',
       'hive',
@@ -96,6 +153,10 @@ void main() {
       (name) => bannedPrefixes.any(name.startsWith),
     );
 
-    expect(banned, isEmpty, reason: 'Phase 1 must not use a database.');
+    expect(
+      banned,
+      isEmpty,
+      reason: 'Firestore is the only store; it has its own offline cache.',
+    );
   });
 }

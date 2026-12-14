@@ -103,6 +103,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'It may have been removed, or the link is incorrect.';
 
   @override
+  String get pageNotFoundTitle => 'Page not found';
+
+  @override
+  String get pageNotFoundMessage =>
+      'This link doesn’t lead anywhere in the store.';
+
+  @override
   String get backToProducts => 'Back to products';
 
   @override
@@ -143,4 +150,344 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get errorBackendUnavailable =>
+      'This needs the store backend, which isn’t connected yet.';
+
+  @override
+  String get errorInvalidCredentials =>
+      'That email and password don’t match an admin account.';
+
+  @override
+  String get errorPermissionDenied =>
+      'This account doesn’t have admin access to the store.';
+
+  @override
+  String get errorTooManyAttempts =>
+      'Too many attempts. Wait a moment, then try again.';
+
+  @override
+  String get importStarterCatalogue => 'Import starter catalogue';
+
+  @override
+  String get importStarterCatalogueMessage =>
+      'Start with the 20 sample products bundled with the app, then edit them or add your own.';
+
+  @override
+  String catalogueImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products imported.',
+      one: '1 product imported.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorInvalidInput => 'Some details are missing or invalid.';
+
+  @override
+  String get adminAppTitle => 'Loom Admin';
+
+  @override
+  String get adminTagline => 'Store management';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navProducts => 'Products';
+
+  @override
+  String get openNavigation => 'Open navigation';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get previewSessionLabel => 'Read-only preview';
+
+  @override
+  String get readOnlyBanner =>
+      'Read-only preview. Changes can be saved once the store backend is connected.';
+
+  @override
+  String get writeUnavailableTooltip =>
+      'Available once the store backend is connected';
+
+  @override
+  String get loadingAdmin => 'Loading';
+
+  @override
+  String get signInTitle => 'Sign in to Loom Admin';
+
+  @override
+  String get signInSubtitle => 'Manage the store’s catalogue.';
+
+  @override
+  String get signInUnavailableNotice =>
+      'Sign-in becomes available when the store backend is connected. Until then, you can explore the admin in a read-only preview.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String get signInDivider => 'or';
+
+  @override
+  String get continueInPreview => 'Continue in read-only preview';
+
+  @override
+  String get emailRequired => 'Enter your email.';
+
+  @override
+  String get emailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get passwordRequired => 'Enter your password.';
+
+  @override
+  String get dashboardSubtitle => 'The catalogue at a glance.';
+
+  @override
+  String get statProducts => 'Products';
+
+  @override
+  String get statCategories => 'Categories';
+
+  @override
+  String get statAverageRating => 'Average rating';
+
+  @override
+  String statAverageRatingDetail(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'From $countString reviews',
+      one: 'From 1 review',
+      zero: 'No reviews yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statWithoutReviews => 'Without reviews';
+
+  @override
+  String get statNoValue => '–';
+
+  @override
+  String get productsPerCategory => 'Products per category';
+
+  @override
+  String get needsAttention => 'Needs attention';
+
+  @override
+  String get needsAttentionEmpty =>
+      'Every product has a description, an image and reviews.';
+
+  @override
+  String get issueNoDescription => 'No description';
+
+  @override
+  String get issueNoImage => 'No image';
+
+  @override
+  String get issueNoReviews => 'No reviews';
+
+  @override
+  String get viewAllProducts => 'View all products';
+
+  @override
+  String get productsSubtitle => 'Search, add and edit what the store sells.';
+
+  @override
+  String get addProduct => 'Add product';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String get columnProduct => 'Product';
+
+  @override
+  String get columnCategory => 'Category';
+
+  @override
+  String get columnPrice => 'Price';
+
+  @override
+  String get columnRating => 'Rating';
+
+  @override
+  String get columnActions => 'Actions';
+
+  @override
+  String productIdLabel(int id) {
+    return 'ID $id';
+  }
+
+  @override
+  String get editAction => 'Edit';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String deleteProductTitle(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get deleteProductMessage =>
+      'Shoppers will no longer see this product. This can’t be undone.';
+
+  @override
+  String productDeleted(String title) {
+    return '“$title” was deleted.';
+  }
+
+  @override
+  String get newProductTitle => 'New product';
+
+  @override
+  String get editProductTitle => 'Edit product';
+
+  @override
+  String get backToProductList => 'Products';
+
+  @override
+  String get detailsSection => 'Details';
+
+  @override
+  String get imageSection => 'Image';
+
+  @override
+  String get reviewsSection => 'Reviews';
+
+  @override
+  String get fieldTitle => 'Title';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldCategoryHint => 'For example, Watches';
+
+  @override
+  String get existingCategories => 'Existing categories';
+
+  @override
+  String get fieldPrice => 'Price (USD)';
+
+  @override
+  String get fieldPriceHint => '49.99';
+
+  @override
+  String get fieldDescription => 'Description';
+
+  @override
+  String get fieldImageUrl => 'Image URL';
+
+  @override
+  String get fieldImageUrlHint => 'https://';
+
+  @override
+  String get optionalField => 'Optional';
+
+  @override
+  String get imagePreviewEmpty => 'Add an image URL to see a preview.';
+
+  @override
+  String get reviewsManagedNotice =>
+      'Ratings come from customer reviews, so they can’t be edited here.';
+
+  @override
+  String get titleRequired => 'Enter a title.';
+
+  @override
+  String titleTooLong(int max) {
+    return 'Keep the title to $max characters or fewer.';
+  }
+
+  @override
+  String descriptionTooLong(int max) {
+    return 'Keep the description to $max characters or fewer.';
+  }
+
+  @override
+  String get priceInvalid => 'Enter a price of 0 or more, such as 49.99.';
+
+  @override
+  String priceTooHigh(String max) {
+    return 'Enter a price up to $max.';
+  }
+
+  @override
+  String get categoryRequired => 'Enter a category.';
+
+  @override
+  String categoryTooLong(int max) {
+    return 'Keep the category to $max characters or fewer.';
+  }
+
+  @override
+  String get imageUrlInvalid =>
+      'Enter a full web address that starts with https:// or http://.';
+
+  @override
+  String get formHasErrors => 'Check the highlighted fields.';
+
+  @override
+  String get saveProduct => 'Create product';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String productCreated(String title) {
+    return '“$title” was created.';
+  }
+
+  @override
+  String productUpdated(String title) {
+    return 'Changes to “$title” were saved.';
+  }
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesMessage =>
+      'Your edits to this product haven’t been saved.';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get discard => 'Discard';
 }

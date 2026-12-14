@@ -244,6 +244,18 @@ abstract class AppLocalizations {
   /// **'It may have been removed, or the link is incorrect.'**
   String get productNotFoundMessage;
 
+  /// Title for a link that matches no screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get pageNotFoundTitle;
+
+  /// Message for a link that matches no screen.
+  ///
+  /// In en, this message translates to:
+  /// **'This link doesn’t lead anywhere in the store.'**
+  String get pageNotFoundMessage;
+
   /// Button returning to the product listing.
   ///
   /// In en, this message translates to:
@@ -303,6 +315,582 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Image unavailable'**
   String get imageUnavailable;
+
+  /// Shown when an action needs a backend that Phase 1 does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs the store backend, which isn’t connected yet.'**
+  String get errorBackendUnavailable;
+
+  /// Shown when admin sign-in is rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'That email and password don’t match an admin account.'**
+  String get errorInvalidCredentials;
+
+  /// Shown when the signed-in account may not perform an action.
+  ///
+  /// In en, this message translates to:
+  /// **'This account doesn’t have admin access to the store.'**
+  String get errorPermissionDenied;
+
+  /// Shown when the backend throttles requests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment, then try again.'**
+  String get errorTooManyAttempts;
+
+  /// Fills an empty store with the bundled sample products.
+  ///
+  /// In en, this message translates to:
+  /// **'Import starter catalogue'**
+  String get importStarterCatalogue;
+
+  /// Explains the import on the empty products page.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with the 20 sample products bundled with the app, then edit them or add your own.'**
+  String get importStarterCatalogueMessage;
+
+  /// Confirmation after importing the starter catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product imported.} other{{count} products imported.}}'**
+  String catalogueImported(int count);
+
+  /// Shown when submitted data breaks a business rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are missing or invalid.'**
+  String get errorInvalidInput;
+
+  /// Name of the admin web app.
+  ///
+  /// In en, this message translates to:
+  /// **'Loom Admin'**
+  String get adminAppTitle;
+
+  /// Subtitle under the admin brand.
+  ///
+  /// In en, this message translates to:
+  /// **'Store management'**
+  String get adminTagline;
+
+  /// Admin navigation item.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// Admin navigation item.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get navProducts;
+
+  /// Tooltip of the menu button on narrow screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Open navigation'**
+  String get openNavigation;
+
+  /// Ends the admin session.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// Shown in place of an account name in preview mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only preview'**
+  String get previewSessionLabel;
+
+  /// Banner across admin pages when the backend does not support writes.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only preview. Changes can be saved once the store backend is connected.'**
+  String get readOnlyBanner;
+
+  /// Tooltip on actions disabled in read-only mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Available once the store backend is connected'**
+  String get writeUnavailableTooltip;
+
+  /// Screen-reader label while the admin session is restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loadingAdmin;
+
+  /// Heading of the admin sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Loom Admin'**
+  String get signInTitle;
+
+  /// Text under the sign-in heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage the store’s catalogue.'**
+  String get signInSubtitle;
+
+  /// Notice on the sign-in page in Phase 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in becomes available when the store backend is connected. Until then, you can explore the admin in a read-only preview.'**
+  String get signInUnavailableNotice;
+
+  /// Email field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// Password field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// Tooltip that reveals the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// Tooltip that hides the password.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// Submits the sign-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// Separates sign-in from the preview option.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get signInDivider;
+
+  /// Opens the admin without an account, Phase 1 only.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in read-only preview'**
+  String get continueInPreview;
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email.'**
+  String get emailRequired;
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get emailInvalid;
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get passwordRequired;
+
+  /// Subtitle of the dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue at a glance.'**
+  String get dashboardSubtitle;
+
+  /// Dashboard statistic label.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get statProducts;
+
+  /// Dashboard statistic label.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get statCategories;
+
+  /// Dashboard statistic label.
+  ///
+  /// In en, this message translates to:
+  /// **'Average rating'**
+  String get statAverageRating;
+
+  /// Detail under the average rating.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No reviews yet} =1{From 1 review} other{From {count} reviews}}'**
+  String statAverageRatingDetail(int count);
+
+  /// Dashboard statistic label.
+  ///
+  /// In en, this message translates to:
+  /// **'Without reviews'**
+  String get statWithoutReviews;
+
+  /// Shown when a statistic has no value.
+  ///
+  /// In en, this message translates to:
+  /// **'–'**
+  String get statNoValue;
+
+  /// Dashboard card heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Products per category'**
+  String get productsPerCategory;
+
+  /// Dashboard card listing incomplete products.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get needsAttention;
+
+  /// Shown when no product needs attention.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product has a description, an image and reviews.'**
+  String get needsAttentionEmpty;
+
+  /// Product issue tag.
+  ///
+  /// In en, this message translates to:
+  /// **'No description'**
+  String get issueNoDescription;
+
+  /// Product issue tag.
+  ///
+  /// In en, this message translates to:
+  /// **'No image'**
+  String get issueNoImage;
+
+  /// Product issue tag.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews'**
+  String get issueNoReviews;
+
+  /// Link from the dashboard to the products page.
+  ///
+  /// In en, this message translates to:
+  /// **'View all products'**
+  String get viewAllProducts;
+
+  /// Subtitle of the admin products page.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, add and edit what the store sells.'**
+  String get productsSubtitle;
+
+  /// Opens the new product form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProduct;
+
+  /// Category filter option that shows every category.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// Table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get columnProduct;
+
+  /// Table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get columnCategory;
+
+  /// Table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get columnPrice;
+
+  /// Table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get columnRating;
+
+  /// Table column.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get columnActions;
+
+  /// Product id under its title in the admin table.
+  ///
+  /// In en, this message translates to:
+  /// **'ID {id}'**
+  String productIdLabel(int id);
+
+  /// Edit action.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAction;
+
+  /// Delete action.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// Tooltip of a row's overflow menu.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// Dismisses a dialog or form without changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Delete confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String deleteProductTitle(String title);
+
+  /// Delete confirmation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoppers will no longer see this product. This can’t be undone.'**
+  String get deleteProductMessage;
+
+  /// Confirmation after deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” was deleted.'**
+  String productDeleted(String title);
+
+  /// Heading of the create form.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get newProductTitle;
+
+  /// Heading of the edit form.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProductTitle;
+
+  /// Back link from the product form to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get backToProductList;
+
+  /// Form section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get detailsSection;
+
+  /// Form section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get imageSection;
+
+  /// Form section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsSection;
+
+  /// Form field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get fieldTitle;
+
+  /// Form field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// Form field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Watches'**
+  String get fieldCategoryHint;
+
+  /// Label above category suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing categories'**
+  String get existingCategories;
+
+  /// Form field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (USD)'**
+  String get fieldPrice;
+
+  /// Form field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'49.99'**
+  String get fieldPriceHint;
+
+  /// Form field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get fieldDescription;
+
+  /// Form field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Image URL'**
+  String get fieldImageUrl;
+
+  /// Form field hint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://'**
+  String get fieldImageUrlHint;
+
+  /// Helper text on optional fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalField;
+
+  /// Shown when the image field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an image URL to see a preview.'**
+  String get imagePreviewEmpty;
+
+  /// Explains why rating is read-only.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings come from customer reviews, so they can’t be edited here.'**
+  String get reviewsManagedNotice;
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title.'**
+  String get titleRequired;
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the title to {max} characters or fewer.'**
+  String titleTooLong(int max);
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the description to {max} characters or fewer.'**
+  String descriptionTooLong(int max);
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price of 0 or more, such as 49.99.'**
+  String get priceInvalid;
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price up to {max}.'**
+  String priceTooHigh(String max);
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a category.'**
+  String get categoryRequired;
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the category to {max} characters or fewer.'**
+  String categoryTooLong(int max);
+
+  /// Validation message.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full web address that starts with https:// or http://.'**
+  String get imageUrlInvalid;
+
+  /// Shown when a submitted form has errors.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the highlighted fields.'**
+  String get formHasErrors;
+
+  /// Submits the create form.
+  ///
+  /// In en, this message translates to:
+  /// **'Create product'**
+  String get saveProduct;
+
+  /// Submits the edit form.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// Confirmation after creating.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” was created.'**
+  String productCreated(String title);
+
+  /// Confirmation after editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to “{title}” were saved.'**
+  String productUpdated(String title);
+
+  /// Unsaved changes dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// Unsaved changes dialog message.
+  ///
+  /// In en, this message translates to:
+  /// **'Your edits to this product haven’t been saved.'**
+  String get discardChangesMessage;
+
+  /// Stays on the form.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// Leaves the form without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
 }
 
 class _AppLocalizationsDelegate

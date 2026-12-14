@@ -86,6 +86,67 @@ void main() {
     verify: (_) => verifyNever(() => getProductById(any())),
   );
 
+  group('with a preview from the listing', () {
+    final preview = buildProduct(id: 7, title: 'Listing copy');
+
+    test('shows the preview synchronously, before the lookup', () {
+      final completer = Completer<Result<Product>>();
+      when(() => getProductById(7)).thenAnswer((_) => completer.future);
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+
+      unawaited(cubit.load(7, preview: preview));
+
+      expect(cubit.state, ProductDetailLoaded(preview));
+    });
+
+    blocTest<ProductDetailCubit, ProductDetailState>(
+      'replaces the preview with the repository product',
+      setUp: () => when(
+        () => getProductById(7),
+      ).thenAnswer((_) async => Success(product)),
+      build: buildCubit,
+      act: (cubit) => cubit.load(7, preview: preview),
+      expect: () => [
+        ProductDetailLoaded(preview),
+        ProductDetailLoaded(product),
+      ],
+    );
+
+    blocTest<ProductDetailCubit, ProductDetailState>(
+      'keeps the preview when the lookup fails temporarily',
+      setUp: () => when(() => getProductById(7)).thenAnswer(
+        (_) async => const FailureResult<Product>(DataLoadFailure()),
+      ),
+      build: buildCubit,
+      act: (cubit) => cubit.load(7, preview: preview),
+      expect: () => [ProductDetailLoaded(preview)],
+    );
+
+    blocTest<ProductDetailCubit, ProductDetailState>(
+      'shows not found when the product no longer exists',
+      setUp: () => when(() => getProductById(7)).thenAnswer(
+        (_) async => const FailureResult<Product>(ProductNotFoundFailure(7)),
+      ),
+      build: buildCubit,
+      act: (cubit) => cubit.load(7, preview: preview),
+      expect: () => [
+        ProductDetailLoaded(preview),
+        const ProductDetailNotFound(7),
+      ],
+    );
+
+    blocTest<ProductDetailCubit, ProductDetailState>(
+      'ignores a preview for a different id',
+      setUp: () => when(
+        () => getProductById(8),
+      ).thenAnswer((_) async => Success(buildProduct(id: 8))),
+      build: buildCubit,
+      act: (cubit) => cubit.load(8, preview: preview),
+      expect: () => [ProductDetailLoaded(buildProduct(id: 8))],
+    );
+  });
+
   test('does not emit after being closed mid-load', () async {
     final completer = Completer<Result<Product>>();
     when(() => getProductById(7)).thenAnswer((_) => completer.future);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
@@ -112,30 +113,54 @@ class _DetailScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      body: CustomScrollView(
-        slivers: [
-          ProductDetailAppBar(onBack: onBack, product: product),
-          SliverToBoxAdapter(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    gutter,
-                    0,
-                    gutter,
-                    AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  child: product == null
-                      ? const ProductDetailInfoSkeleton()
-                      : ProductDetailInfo(product: product),
-                ),
+      body: Stack(
+        children: [
+          Semantics(
+            sortKey: const OrdinalSortKey(1),
+            child: _content(context, product, gutter),
+          ),
+          // Painted above the content, but read first by screen readers.
+          PositionedDirectional(
+            top: ProductDetailAppBar.backButtonTop(context),
+            start: gutter,
+            child: Semantics(
+              sortKey: const OrdinalSortKey(0),
+              child: CircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: context.l10n.back,
+                onPressed: onBack,
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _content(BuildContext context, Product? product, double gutter) {
+    return CustomScrollView(
+      slivers: [
+        ProductDetailAppBar(product: product),
+        SliverToBoxAdapter(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  gutter,
+                  0,
+                  gutter,
+                  AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+                ),
+                child: product == null
+                    ? const ProductDetailInfoSkeleton()
+                    : ProductDetailInfo(product: product),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
