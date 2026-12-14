@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// Shown when admin sign-in is rejected.
   ///
   /// In en, this message translates to:
-  /// **'That email and password don’t match an admin account.'**
+  /// **'That email and password don’t match an account.'**
   String get errorInvalidCredentials;
 
   /// Shown when the signed-in account may not perform an action.
@@ -555,6 +555,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs attention'**
   String get needsAttention;
+
+  /// Dashboard cards when the store has no products.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet. Add one, or import the starter catalogue from Products.'**
+  String get dashboardNoProducts;
 
   /// Shown when no product needs attention.
   ///
@@ -891,6 +897,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get discard;
+
+  /// Shown when creating an account with an email that is already registered.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try signing in instead.'**
+  String get errorEmailInUse;
+
+  /// Title of the shopper account screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// Tooltip of the header account button when signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountButtonSignedOut;
+
+  /// Tooltip of the header account button when signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Account: {name}'**
+  String accountButtonSignedIn(String name);
+
+  /// Switches the account form to signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignInTab;
+
+  /// Switches the account form to creating an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get accountRegisterTab;
+
+  /// Heading of the sign-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get accountSignInHeading;
+
+  /// Under the sign-in heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your Loom Group account.'**
+  String get accountSignInSubtitle;
+
+  /// Heading of the create-account form.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get accountRegisterHeading;
+
+  /// Under the create-account heading.
+  ///
+  /// In en, this message translates to:
+  /// **'You can always keep browsing without one.'**
+  String get accountRegisterSubtitle;
+
+  /// Label of the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// The name field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get nameRequired;
+
+  /// The name is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your name to {max} characters or fewer.'**
+  String nameTooLong(int max);
+
+  /// The new password is too short.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters.'**
+  String passwordTooShort(int min);
+
+  /// Helper under the new password field.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min} characters'**
+  String passwordHint(int min);
+
+  /// Sends a password reset link to the typed email.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// Confirms a password reset request without revealing whether the account exists.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, a reset link is on its way.'**
+  String passwordResetSent(String email);
+
+  /// Submits the create-account form.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountButton;
+
+  /// Signs in with a Google account.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// Screen reader label while signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait'**
+  String get accountWorking;
+
+  /// Confirmation after signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String signedInAs(String name);
+
+  /// Confirmation after signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re signed out.'**
+  String get signedOutMessage;
+
+  /// Reassurance on the account screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Browsing never needs an account.'**
+  String get accountBrowsingNote;
 }
 
 class _AppLocalizationsDelegate

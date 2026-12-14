@@ -19,6 +19,10 @@ Failure failureFromFirebase(FirebaseException error) => switch (error.code) {
   'wrong-password' ||
   'user-not-found' ||
   'invalid-email' => InvalidCredentialsFailure(_describe(error)),
+  'email-already-in-use' ||
+  'account-exists-with-different-credential' ||
+  'credential-already-in-use' => EmailInUseFailure(_describe(error)),
+  'weak-password' => InvalidInputFailure(_describe(error)),
   // The project hasn't enabled this sign-in method (or Auth at all).
   'operation-not-allowed' ||
   'configuration-not-found' => BackendUnavailableFailure(_describe(error)),

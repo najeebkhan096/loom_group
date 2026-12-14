@@ -8,9 +8,9 @@ import 'package:loom_group/core/di/injection_container.dart';
 import 'fake_asset_bundle.dart';
 
 /// Wires the real object graph into the global locator, backed by the real
-/// catalogue file with no simulated latency. Resets it after the test.
+/// catalogue file with no simulated latency, and no accounts. Resets it after the test.
 void setUpRealDependencies({int simulatedFailures = 0}) {
-  configureDependencies(
+  configureShopperDependencies(
     config: AppConfig(
       dataLatency: Duration.zero,
       simulatedFailures: simulatedFailures,

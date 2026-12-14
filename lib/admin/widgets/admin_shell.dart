@@ -65,11 +65,18 @@ class AdminShell extends StatelessWidget {
     final isWide = MediaQuery.sizeOf(context).width >= sidebarBreakpoint;
     final selected = AdminDestination.of(location);
 
-    final content = Column(
-      children: [
-        if (capabilities.isReadOnly) const ReadOnlyBanner(),
-        Expanded(child: child),
-      ],
+    // Pages are routes of a nested navigator, and a route blocks the
+    // semantics of everything painted before it in the same container. A
+    // container of their own keeps the sidebar reachable by screen readers.
+    final content = Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Column(
+        children: [
+          if (capabilities.isReadOnly) const ReadOnlyBanner(),
+          Expanded(child: child),
+        ],
+      ),
     );
 
     if (isWide) {

@@ -15,6 +15,7 @@ extension FailureMessage on Failure {
     InvalidCredentialsFailure() => l10n.errorInvalidCredentials,
     PermissionDeniedFailure() => l10n.errorPermissionDenied,
     TooManyAttemptsFailure() => l10n.errorTooManyAttempts,
+    EmailInUseFailure() => l10n.errorEmailInUse,
     InvalidInputFailure() => l10n.errorInvalidInput,
     UnexpectedFailure() => l10n.errorUnexpected,
   };

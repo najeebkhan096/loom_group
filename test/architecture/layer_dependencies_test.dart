@@ -124,7 +124,11 @@ void main() {
 
       final found = violations(
         dartFilesIn('lib').where((file) => !mayUseFirebase(file)),
-        const ['package:firebase', 'package:cloud_firestore'],
+        const [
+          'package:firebase',
+          'package:cloud_firestore',
+          'package:google_sign_in',
+        ],
       );
 
       expect(

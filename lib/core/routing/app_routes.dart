@@ -3,6 +3,9 @@ abstract final class AppRoutes {
   /// The product listing, and the root of the navigation stack.
   static const String products = '/';
 
+  /// The shopper's account: sign in, create an account, or sign out.
+  static const String account = '/account';
+
   static const String productIdParam = 'id';
 
   /// The details route, relative to [products]. It is nested under the

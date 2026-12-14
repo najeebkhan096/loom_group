@@ -147,6 +147,24 @@ void main() {
       });
     }
 
+    testWidgets('the header account button opens the account screen', (
+      tester,
+    ) async {
+      final router = await pumpRouter(tester);
+
+      await tester.tap(find.byTooltip(testL10n.accountButtonSignedOut));
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, AppRoutes.account);
+      expect(find.text(testL10n.accountSignInHeading), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(router.state.uri.path, AppRoutes.products);
+      expect(find.text('20 items'), findsOneWidget);
+    });
+
     testWidgets('an unknown location shows page not found', (tester) async {
       final router = await pumpRouter(tester, location: '/checkout');
 

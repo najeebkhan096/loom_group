@@ -102,6 +102,43 @@ void main() {
       expect(find.text(testL10n.issueNoReviews), findsOneWidget);
     });
 
+    testWidgets('screen readers can reach the sidebar beside every page', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpAdmin(tester);
+      await startPreview(tester);
+
+      for (final location in [
+        AdminRoutes.dashboard,
+        AdminRoutes.products,
+        AdminRoutes.editProduct(1),
+      ]) {
+        final router = tester
+            .widget<MaterialApp>(find.byType(MaterialApp))
+            .routerConfig!;
+        (router as dynamic).go(location);
+        await tester.pumpAndSettle();
+
+        // Both only exist in the sidebar.
+        expect(
+          find.semantics.byPredicate(
+            (node) => node.label == testL10n.adminAppTitle,
+          ),
+          findsOne,
+          reason: 'sidebar hidden on $location',
+        );
+        expect(
+          find.semantics.byPredicate(
+            (node) => node.tooltip == testL10n.signOut,
+          ),
+          findsOne,
+          reason: 'sign out hidden on $location',
+        );
+      }
+      semantics.dispose();
+    });
+
     testWidgets('a needs-attention product opens in the editor', (
       tester,
     ) async {

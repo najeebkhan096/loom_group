@@ -157,7 +157,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorInvalidCredentials =>
-      'That email and password don’t match an admin account.';
+      'That email and password don’t match an account.';
 
   @override
   String get errorPermissionDenied =>
@@ -299,6 +299,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsAttention => 'Needs attention';
+
+  @override
+  String get dashboardNoProducts =>
+      'No products yet. Add one, or import the starter catalogue from Products.';
 
   @override
   String get needsAttentionEmpty =>
@@ -490,4 +494,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discard => 'Discard';
+
+  @override
+  String get errorEmailInUse =>
+      'An account with this email already exists. Try signing in instead.';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountButtonSignedOut => 'Sign in';
+
+  @override
+  String accountButtonSignedIn(String name) {
+    return 'Account: $name';
+  }
+
+  @override
+  String get accountSignInTab => 'Sign in';
+
+  @override
+  String get accountRegisterTab => 'Create account';
+
+  @override
+  String get accountSignInHeading => 'Welcome back';
+
+  @override
+  String get accountSignInSubtitle => 'Sign in to your Loom Group account.';
+
+  @override
+  String get accountRegisterHeading => 'Create your account';
+
+  @override
+  String get accountRegisterSubtitle =>
+      'You can always keep browsing without one.';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get nameRequired => 'Enter your name.';
+
+  @override
+  String nameTooLong(int max) {
+    return 'Keep your name to $max characters or fewer.';
+  }
+
+  @override
+  String passwordTooShort(int min) {
+    return 'Use at least $min characters.';
+  }
+
+  @override
+  String passwordHint(int min) {
+    return 'At least $min characters';
+  }
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String passwordResetSent(String email) {
+    return 'If $email has an account, a reset link is on its way.';
+  }
+
+  @override
+  String get createAccountButton => 'Create account';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get accountWorking => 'Please wait';
+
+  @override
+  String signedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get signedOutMessage => 'You’re signed out.';
+
+  @override
+  String get accountBrowsingNote => 'Browsing never needs an account.';
 }

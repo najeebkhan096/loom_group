@@ -1,16 +1,20 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/account/presentation/pages/account_page.dart';
+import '../../features/account/presentation/widgets/account_button.dart';
 import '../../features/products/domain/entities/product.dart';
 import '../../features/products/presentation/pages/product_detail_page.dart';
 import '../../features/products/presentation/pages/product_list_page.dart';
+import '../l10n/l10n.dart';
 import 'app_routes.dart';
 import 'route_not_found_page.dart';
 
 /// Builds the application's router.
 ///
-/// The router is the only place that knows about both screens. The screens
-/// receive callbacks instead, so neither depends on go_router.
+/// The router is the only place that knows about every screen. The screens
+/// receive callbacks instead, so none depends on go_router, and the
+/// products feature doesn't depend on the account feature.
 ///
 /// [initialLocation] lets tests start from a deep link.
 GoRouter createAppRouter({String initialLocation = AppRoutes.products}) =>
@@ -24,6 +28,9 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.products}) =>
               AppRoutes.product(product.id),
               // Lets the details screen show the product on the first frame.
               extra: product,
+            ),
+            headerAction: AccountButton(
+              onPressed: () => context.push(AppRoutes.account),
             ),
           ),
           routes: [
@@ -41,6 +48,20 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.products}) =>
               },
             ),
           ],
+        ),
+        GoRoute(
+          path: AppRoutes.account,
+          builder: (context, state) => AccountPage(
+            onBack: () => _backToProducts(context),
+            onSignedIn: (customer) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(context.l10n.signedInAs(customer.displayLabel)),
+                ),
+              );
+              _backToProducts(context);
+            },
+          ),
         ),
       ],
       errorBuilder: (context, state) =>

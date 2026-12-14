@@ -110,7 +110,7 @@
 
   "errorBackendUnavailable": "This needs the store backend, which isn’t connected yet.",
   "@errorBackendUnavailable": { "description": "Shown when an action needs a backend that Phase 1 does not have." },
-  "errorInvalidCredentials": "That email and password don’t match an admin account.",
+  "errorInvalidCredentials": "That email and password don’t match an account.",
   "@errorInvalidCredentials": { "description": "Shown when admin sign-in is rejected." },
   "errorPermissionDenied": "This account doesn’t have admin access to the store.",
   "@errorPermissionDenied": { "description": "Shown when the signed-in account may not perform an action." },
@@ -197,6 +197,8 @@
   "@productsPerCategory": { "description": "Dashboard card heading." },
   "needsAttention": "Needs attention",
   "@needsAttention": { "description": "Dashboard card listing incomplete products." },
+  "dashboardNoProducts": "No products yet. Add one, or import the starter catalogue from Products.",
+  "@dashboardNoProducts": { "description": "Dashboard cards when the store has no products." },
   "needsAttentionEmpty": "Every product has a description, an image and reviews.",
   "@needsAttentionEmpty": { "description": "Shown when no product needs attention." },
   "issueNoDescription": "No description",
@@ -337,5 +339,69 @@
   "keepEditing": "Keep editing",
   "@keepEditing": { "description": "Stays on the form." },
   "discard": "Discard",
-  "@discard": { "description": "Leaves the form without saving." }
+  "@discard": { "description": "Leaves the form without saving." },
+  "errorEmailInUse": "An account with this email already exists. Try signing in instead.",
+  "@errorEmailInUse": { "description": "Shown when creating an account with an email that is already registered." },
+  "accountTitle": "Account",
+  "@accountTitle": { "description": "Title of the shopper account screen." },
+  "accountButtonSignedOut": "Sign in",
+  "@accountButtonSignedOut": { "description": "Tooltip of the header account button when signed out." },
+  "accountButtonSignedIn": "Account: {name}",
+  "@accountButtonSignedIn": {
+    "description": "Tooltip of the header account button when signed in.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "accountSignInTab": "Sign in",
+  "@accountSignInTab": { "description": "Switches the account form to signing in." },
+  "accountRegisterTab": "Create account",
+  "@accountRegisterTab": { "description": "Switches the account form to creating an account." },
+  "accountSignInHeading": "Welcome back",
+  "@accountSignInHeading": { "description": "Heading of the sign-in form." },
+  "accountSignInSubtitle": "Sign in to your Loom Group account.",
+  "@accountSignInSubtitle": { "description": "Under the sign-in heading." },
+  "accountRegisterHeading": "Create your account",
+  "@accountRegisterHeading": { "description": "Heading of the create-account form." },
+  "accountRegisterSubtitle": "You can always keep browsing without one.",
+  "@accountRegisterSubtitle": { "description": "Under the create-account heading." },
+  "nameLabel": "Name",
+  "@nameLabel": { "description": "Label of the name field." },
+  "nameRequired": "Enter your name.",
+  "@nameRequired": { "description": "The name field is empty." },
+  "nameTooLong": "Keep your name to {max} characters or fewer.",
+  "@nameTooLong": {
+    "description": "The name is too long.",
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "passwordTooShort": "Use at least {min} characters.",
+  "@passwordTooShort": {
+    "description": "The new password is too short.",
+    "placeholders": { "min": { "type": "int" } }
+  },
+  "passwordHint": "At least {min} characters",
+  "@passwordHint": {
+    "description": "Helper under the new password field.",
+    "placeholders": { "min": { "type": "int" } }
+  },
+  "forgotPassword": "Forgot password?",
+  "@forgotPassword": { "description": "Sends a password reset link to the typed email." },
+  "passwordResetSent": "If {email} has an account, a reset link is on its way.",
+  "@passwordResetSent": {
+    "description": "Confirms a password reset request without revealing whether the account exists.",
+    "placeholders": { "email": { "type": "String" } }
+  },
+  "createAccountButton": "Create account",
+  "@createAccountButton": { "description": "Submits the create-account form." },
+  "continueWithGoogle": "Continue with Google",
+  "@continueWithGoogle": { "description": "Signs in with a Google account." },
+  "accountWorking": "Please wait",
+  "@accountWorking": { "description": "Screen reader label while signing in." },
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "description": "Confirmation after signing in.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "signedOutMessage": "You’re signed out.",
+  "@signedOutMessage": { "description": "Confirmation after signing out." },
+  "accountBrowsingNote": "Browsing never needs an account.",
+  "@accountBrowsingNote": { "description": "Reassurance on the account screen." }
 }

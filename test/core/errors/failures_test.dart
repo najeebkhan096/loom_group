@@ -32,6 +32,7 @@ void main() {
         InvalidCredentialsFailure() => 'credentials',
         PermissionDeniedFailure() => 'permission',
         TooManyAttemptsFailure() => 'throttled',
+        EmailInUseFailure() => 'email in use',
         InvalidInputFailure() => 'input',
         UnexpectedFailure() => 'unexpected',
       };

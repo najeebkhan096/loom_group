@@ -234,7 +234,10 @@ class _CategoryCard extends StatelessWidget {
     return AdminCard(
       title: l10n.productsPerCategory,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (summary.categories.isEmpty)
+            Text(l10n.dashboardNoProducts, style: textTheme.bodyMedium),
           for (final entry in summary.categories)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -308,7 +311,9 @@ class _AttentionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (items.isEmpty)
+          if (summary.productCount == 0)
+            Text(l10n.dashboardNoProducts, style: textTheme.bodyMedium)
+          else if (items.isEmpty)
             Row(
               children: [
                 const Icon(

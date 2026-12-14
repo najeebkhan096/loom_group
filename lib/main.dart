@@ -16,6 +16,6 @@ Future<void> main() async {
   if (config.backend == DataBackend.firebase) {
     await LoomFirebase.initialize();
   }
-  configureDependencies(config: config);
+  configureShopperDependencies(config: config);
   runApp(const LoomApp());
 }

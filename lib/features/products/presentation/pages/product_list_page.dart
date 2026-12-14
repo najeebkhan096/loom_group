@@ -19,17 +19,26 @@ import '../widgets/section_header.dart';
 /// starts the first load.
 ///
 /// Navigation is passed in through [onProductSelected], so the screen
-/// doesn't know about the router and can be tested on its own.
+/// doesn't know about the router and can be tested on its own. The app
+/// places its account button in the header through [headerAction].
 class ProductListPage extends StatelessWidget {
-  const ProductListPage({required this.onProductSelected, super.key});
+  const ProductListPage({
+    required this.onProductSelected,
+    this.headerAction,
+    super.key,
+  });
 
   final ValueChanged<Product> onProductSelected;
+  final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<ProductListBloc>()..add(const LoadProducts()),
-      child: ProductListView(onProductSelected: onProductSelected),
+      child: ProductListView(
+        onProductSelected: onProductSelected,
+        headerAction: headerAction,
+      ),
     );
   }
 }
@@ -39,9 +48,16 @@ class ProductListPage extends StatelessWidget {
 /// Its only state is the search text controller. Every decision about which
 /// products to show belongs to the BLoC.
 class ProductListView extends StatefulWidget {
-  const ProductListView({required this.onProductSelected, super.key});
+  const ProductListView({
+    required this.onProductSelected,
+    this.headerAction,
+    super.key,
+  });
 
   final ValueChanged<Product> onProductSelected;
+
+  /// Shown at the end of the brand header, such as an account button.
+  final Widget? headerAction;
 
   @override
   State<ProductListView> createState() => _ProductListViewState();
@@ -121,9 +137,16 @@ class _ProductListViewState extends State<ProductListView> {
                     AppSpacing.xxs,
                   ),
                   sliver: SliverToBoxAdapter(
-                    child: BrandHeader(
-                      title: l10n.appTitle,
-                      tagline: l10n.appTagline,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: BrandHeader(
+                            title: l10n.appTitle,
+                            tagline: l10n.appTagline,
+                          ),
+                        ),
+                        ?widget.headerAction,
+                      ],
                     ),
                   ),
                 ),

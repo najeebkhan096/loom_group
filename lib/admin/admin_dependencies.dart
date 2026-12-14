@@ -36,12 +36,8 @@ void configureAdminDependencies({
     config: appConfig,
     assetBundle: assetBundle,
     firestore: firestore,
+    auth: auth,
   );
-  if (usesFirebase) {
-    container.registerLazySingleton<FirebaseAuth>(
-      () => auth ?? FirebaseAuth.instance,
-    );
-  }
   container.registerSingleton<BackendCapabilities>(
     capabilities ??
         (usesFirebase ? BackendCapabilities.full : BackendCapabilities.none),

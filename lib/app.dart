@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/di/injection_container.dart';
 import 'core/l10n/l10n.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/account/presentation/bloc/account_session/account_session_cubit.dart';
 
 /// Root widget of the Loom Group application.
 ///
-/// It owns the router for the app's lifetime. Dependencies must already be
-/// configured, which `main` does before calling `runApp`.
+/// It owns the router and the shopper's account session for the app's
+/// lifetime. Dependencies must already be configured, which `main` does
+/// before calling `runApp`.
 class LoomApp extends StatefulWidget {
   const LoomApp({this.router, super.key});
 
@@ -30,13 +34,16 @@ class _LoomAppState extends State<LoomApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      onGenerateTitle: (context) => context.l10n.appTitle,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: _router,
+    return BlocProvider(
+      create: (_) => sl<AccountSessionCubit>(),
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: _router,
+      ),
     );
   }
 }

@@ -62,6 +62,12 @@ final class PermissionDeniedFailure extends Failure {
   const PermissionDeniedFailure([super.debugMessage]);
 }
 
+/// An account with this email already exists, so it can't be created
+/// again, or it was created with a different sign-in method.
+final class EmailInUseFailure extends Failure {
+  const EmailInUseFailure([super.debugMessage]);
+}
+
 /// The backend is throttling requests, typically after repeated failed
 /// sign-ins.
 final class TooManyAttemptsFailure extends Failure {

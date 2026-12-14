@@ -63,13 +63,16 @@ class DefaultFirebaseOptions {
     projectId: 'loomgroup-380dc',
     storageBucket: 'loomgroup-380dc.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyC_4HnIorqbKbC0kbr2XtBWK5JGkyQLgEU',
     appId: '1:603107058129:ios:7a5c1b4330ad5d3f9200f0',
     messagingSenderId: '603107058129',
     projectId: 'loomgroup-380dc',
     storageBucket: 'loomgroup-380dc.firebasestorage.app',
+    androidClientId:
+        '603107058129-dv3gnej4uugmi05n2nsm4as5p2avd5i5.apps.googleusercontent.com',
+    iosClientId:
+        '603107058129-l05r41rfc3l17q87eq47fhj1524llpsg.apps.googleusercontent.com',
     iosBundleId: 'com.loomgroup.loomGroup',
   );
 }
