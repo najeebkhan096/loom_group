@@ -1,0 +1,48 @@
+import 'package:equatable/equatable.dart';
+
+/// A failure that the domain layer reports to its callers.
+///
+/// Failures describe *what* went wrong in business terms, independent of the
+/// data source that produced them (JSON asset today; REST or Firestore later).
+/// They intentionally carry no user-facing text: the presentation layer maps
+/// each type to a localized message, so raw technical details never reach the
+/// user. [debugMessage] exists for logging and tests only.
+///
+/// The hierarchy is `sealed`, so every `switch` over a [Failure] is checked for
+/// exhaustiveness by the compiler. Adding a failure type in Phase 2 (for
+/// example a network failure) will flag every place that must handle it.
+sealed class Failure extends Equatable {
+  const Failure([this.debugMessage]);
+
+  /// Technical detail for logs and tests. Never shown to the user.
+  final String? debugMessage;
+
+  @override
+  List<Object?> get props => [debugMessage];
+}
+
+/// The data source could not be read (missing asset, I/O error, or in the
+/// future an unreachable server).
+final class DataLoadFailure extends Failure {
+  const DataLoadFailure([super.debugMessage]);
+}
+
+/// The data source was read but its content is malformed or cannot be parsed.
+final class DataFormatFailure extends Failure {
+  const DataFormatFailure([super.debugMessage]);
+}
+
+/// The requested product does not exist.
+final class ProductNotFoundFailure extends Failure {
+  const ProductNotFoundFailure(this.productId, [super.debugMessage]);
+
+  final int productId;
+
+  @override
+  List<Object?> get props => [productId, debugMessage];
+}
+
+/// Any error that was not anticipated by the layers below.
+final class UnexpectedFailure extends Failure {
+  const UnexpectedFailure([super.debugMessage]);
+}

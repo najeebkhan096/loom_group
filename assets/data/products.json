@@ -1,0 +1,244 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Moonphase Chronograph",
+      "description": "A 40 mm gold-tone chronograph with a moonphase complication, three sub-dials and a crocodile-embossed brown leather strap. Sapphire-coated crystal and 50 m water resistance.",
+      "price": 289.0,
+      "category": "Watches",
+      "image": "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/1.webp",
+      "rating": {
+        "rate": 4.8,
+        "count": 312
+      }
+    },
+    {
+      "id": 2,
+      "title": "Leather Hobo Bag",
+      "description": "Soft cognac leather hobo with a curved top handle, exterior zip pocket and fully lined interior. Roomy enough for a tablet and daily essentials.",
+      "price": 179.0,
+      "category": "Bags",
+      "image": "https://cdn.dummyjson.com/product-images/womens-bags/heshe-women%27s-leather-bag/1.webp",
+      "rating": {
+        "rate": 4.7,
+        "count": 198
+      }
+    },
+    {
+      "id": 3,
+      "title": "Gingham Oxford Shirt",
+      "description": "A long-sleeve button-down in breathable cotton oxford with a classic blue and navy gingham check. Tailored fit with a curved hem that works tucked or untucked.",
+      "price": 59.0,
+      "category": "Apparel",
+      "image": "https://cdn.dummyjson.com/product-images/mens-shirts/blue-%26-black-check-shirt/1.webp",
+      "rating": {
+        "rate": 4.5,
+        "count": 421
+      }
+    },
+    {
+      "id": 4,
+      "title": "Arrow Court Sneaker",
+      "description": "Low-top leather sneaker in off-white with contrast red arrow overlays and a cushioned rubber cupsole. Padded collar for all-day comfort.",
+      "price": 129.0,
+      "category": "Footwear",
+      "image": "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-%26-red/1.webp",
+      "rating": {
+        "rate": 4.6,
+        "count": 540
+      }
+    },
+    {
+      "id": 5,
+      "title": "Classic Gradient Aviator",
+      "description": "Gold metal aviator frame with blue gradient lenses offering full UV400 protection. Adjustable nose pads and spring hinges for a secure fit.",
+      "price": 89.0,
+      "category": "Eyewear",
+      "image": "https://cdn.dummyjson.com/product-images/sunglasses/classic-sun-glasses/1.webp",
+      "rating": {
+        "rate": 4.6,
+        "count": 233
+      }
+    },
+    {
+      "id": 6,
+      "title": "Steel Chronograph",
+      "description": "A polished stainless steel chronograph with a black dial, day-date windows and luminous Roman numerals on a three-link bracelet.",
+      "price": 249.0,
+      "category": "Watches",
+      "image": "https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/1.webp",
+      "rating": {
+        "rate": 4.6,
+        "count": 176
+      }
+    },
+    {
+      "id": 7,
+      "title": "Structured Navy Tote",
+      "description": "A clean-lined tote in deep navy pebbled leather with twin rolled handles, a magnetic closure and an internal zip pocket.",
+      "price": 149.0,
+      "category": "Bags",
+      "image": "https://cdn.dummyjson.com/product-images/womens-bags/blue-women%27s-handbag/1.webp",
+      "rating": {
+        "rate": 4.5,
+        "count": 142
+      }
+    },
+    {
+      "id": 8,
+      "title": "Sage Button-Front Midi Dress",
+      "description": "Sleeveless midi dress in a soft sage linen blend with a full button front and self-tie waist. Light, breathable and easy to dress up or down.",
+      "price": 79.0,
+      "category": "Apparel",
+      "image": "https://cdn.dummyjson.com/product-images/tops/gray-dress/1.webp",
+      "rating": {
+        "rate": 4.4,
+        "count": 167
+      }
+    },
+    {
+      "id": 9,
+      "title": "Pointed Leather Pumps",
+      "description": "Polished black leather pumps with a pointed toe and slim 10 cm stiletto heel. Lightly padded insole for longer wear.",
+      "price": 139.0,
+      "category": "Footwear",
+      "image": "https://cdn.dummyjson.com/product-images/womens-shoes/black-%26-brown-slipper/1.webp",
+      "rating": {
+        "rate": 4.5,
+        "count": 96
+      }
+    },
+    {
+      "id": 10,
+      "title": "Browline Sunglasses",
+      "description": "Retro browline frame in tortoise acetate and gold metal with dark green UV400 lenses. A timeless shape that suits most faces.",
+      "price": 79.0,
+      "category": "Eyewear",
+      "image": "https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/1.webp",
+      "rating": {
+        "rate": 4.7,
+        "count": 288
+      }
+    },
+    {
+      "id": 11,
+      "title": "Gold Bracelet Watch",
+      "description": "Gold-tone stainless steel watch with a sunray navy dial, Roman numerals and a fold-over bracelet clasp. Japanese quartz movement.",
+      "price": 219.0,
+      "category": "Watches",
+      "image": "https://cdn.dummyjson.com/product-images/womens-watches/watch-gold-for-women/1.webp",
+      "rating": {
+        "rate": 4.7,
+        "count": 204
+      }
+    },
+    {
+      "id": 12,
+      "title": "Drawstring Backpack",
+      "description": "Compact backpack in white faux leather with a flap, drawstring closure and gold-tone hardware. Adjustable padded straps.",
+      "price": 99.0,
+      "category": "Bags",
+      "image": "https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/1.webp",
+      "rating": {
+        "rate": 4.4,
+        "count": 311
+      }
+    },
+    {
+      "id": 13,
+      "title": "Hibiscus Print Shirt",
+      "description": "Short-sleeve camp-collar shirt in airy viscose with an all-over blue hibiscus print. Relaxed fit made for warm days.",
+      "price": 49.0,
+      "category": "Apparel",
+      "image": "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp",
+      "rating": {
+        "rate": 4.3,
+        "count": 128
+      }
+    },
+    {
+      "id": 14,
+      "title": "Scarlet Stiletto Pumps",
+      "description": "Statement pumps in glossy scarlet with an almond toe and 9 cm heel. Cushioned leather lining for comfort from desk to dinner.",
+      "price": 145.0,
+      "category": "Footwear",
+      "image": "https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/1.webp",
+      "rating": {
+        "rate": 4.6,
+        "count": 83
+      }
+    },
+    {
+      "id": 15,
+      "title": "Double-Bridge Aviator",
+      "description": "Matte black double-bridge frame with mint-green tinted lenses and UV400 protection. Lightweight metal construction.",
+      "price": 95.0,
+      "category": "Eyewear",
+      "image": "https://cdn.dummyjson.com/product-images/sunglasses/green-and-black-glasses/1.webp",
+      "rating": {
+        "rate": 4.5,
+        "count": 117
+      }
+    },
+    {
+      "id": 16,
+      "title": "Minimalist Steel Watch",
+      "description": "A slim 38 mm stainless steel watch with a matte black dial, baton indices and a date window on a brushed link bracelet.",
+      "price": 159.0,
+      "category": "Watches",
+      "image": "https://cdn.dummyjson.com/product-images/womens-watches/women%27s-wrist-watch/1.webp",
+      "rating": {
+        "rate": 4.5,
+        "count": 265
+      }
+    },
+    {
+      "id": 17,
+      "title": "Top-Handle Satchel",
+      "description": "Black saffiano leather satchel with a structured silhouette, buckle detail and detachable shoulder strap. Three interior compartments.",
+      "price": 189.0,
+      "category": "Bags",
+      "image": "https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/1.webp",
+      "rating": {
+        "rate": 4.8,
+        "count": 154
+      }
+    },
+    {
+      "id": 18,
+      "title": "Monochrome Check Dress",
+      "description": "Fit-and-flare dress in a black and white check with a sash bow at the waist. Fully lined with a concealed back zip.",
+      "price": 69.0,
+      "category": "Apparel",
+      "image": "https://cdn.dummyjson.com/product-images/tops/tartan-dress/1.webp",
+      "rating": {
+        "rate": 4.6,
+        "count": 92
+      }
+    },
+    {
+      "id": 19,
+      "title": "Ankle-Strap Sandals",
+      "description": "Minimal black leather sandals with a wide ankle cuff, open toe and low block heel. Padded footbed with a non-slip sole.",
+      "price": 119.0,
+      "category": "Footwear",
+      "image": "https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/1.webp",
+      "rating": {
+        "rate": 4.3,
+        "count": 71
+      }
+    },
+    {
+      "id": 20,
+      "title": "Clear Shield Sunglasses",
+      "description": "A bold oversized shield in crystal-clear acetate with gold accents and clear UV400 lenses. A new arrival this season.",
+      "price": 109.0,
+      "category": "Eyewear",
+      "image": "https://cdn.dummyjson.com/product-images/sunglasses/sunglasses/1.webp",
+      "rating": {
+        "rate": 0,
+        "count": 0
+      }
+    }
+  ]
+}

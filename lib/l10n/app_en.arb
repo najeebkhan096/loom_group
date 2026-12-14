@@ -1,0 +1,106 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Loom Group",
+  "@appTitle": { "description": "Application name shown in the header and task switcher." },
+  "appTagline": "Curated essentials",
+  "@appTagline": { "description": "Short line under the brand name on the listing header." },
+
+  "searchHint": "Search products",
+  "@searchHint": { "description": "Placeholder of the product search field." },
+  "clearSearch": "Clear search",
+  "@clearSearch": { "description": "Accessibility label of the clear-search button." },
+
+  "categoriesLabel": "Categories",
+  "@categoriesLabel": { "description": "Accessibility label of the category filter row." },
+  "categoryAll": "All",
+  "@categoryAll": { "description": "Category chip that shows every product." },
+  "allProducts": "All products",
+  "@allProducts": { "description": "Section heading when no category is selected." },
+  "productCount": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
+  "@productCount": {
+    "description": "Number of products currently shown.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "noMatchesTitle": "No matches",
+  "@noMatchesTitle": { "description": "Title when search and filters return nothing." },
+  "noMatchesForQuery": "Nothing matches “{query}”.",
+  "@noMatchesForQuery": {
+    "description": "Empty-result message for a search query.",
+    "placeholders": { "query": { "type": "String" } }
+  },
+  "noMatchesForQueryInCategory": "Nothing in {category} matches “{query}”.",
+  "@noMatchesForQueryInCategory": {
+    "description": "Empty-result message for a search within a category.",
+    "placeholders": {
+      "category": { "type": "String" },
+      "query": { "type": "String" }
+    }
+  },
+  "noMatchesGeneric": "Try a different search or category.",
+  "@noMatchesGeneric": { "description": "Fallback empty-result message." },
+  "clearFilters": "Clear filters",
+  "@clearFilters": { "description": "Button that clears search and category." },
+
+  "emptyCatalogueTitle": "No products yet",
+  "@emptyCatalogueTitle": { "description": "Title when the store has no products." },
+  "emptyCatalogueMessage": "New arrivals are on their way. Pull down to check again.",
+  "@emptyCatalogueMessage": { "description": "Message when the store has no products." },
+
+  "loadingProducts": "Loading products",
+  "@loadingProducts": { "description": "Screen-reader label of the loading skeleton." },
+  "loadErrorTitle": "Couldn’t load products",
+  "@loadErrorTitle": { "description": "Title of the full-screen loading error." },
+  "tryAgain": "Try again",
+  "@tryAgain": { "description": "Retry button label." },
+  "errorDataLoad": "We couldn’t reach the store just now. Please try again.",
+  "@errorDataLoad": { "description": "Shown when product data could not be loaded." },
+  "errorDataFormat": "Product information is temporarily unavailable. Please try again later.",
+  "@errorDataFormat": { "description": "Shown when product data was malformed." },
+  "errorUnexpected": "Something went wrong on our side. Please try again.",
+  "@errorUnexpected": { "description": "Shown for any unexpected error." },
+  "refreshFailed": "Couldn’t refresh. Showing the last loaded products.",
+  "@refreshFailed": { "description": "Snackbar when pull-to-refresh fails but products are shown." },
+
+  "loadingProduct": "Loading product",
+  "@loadingProduct": { "description": "Screen-reader label of the details loading skeleton." },
+  "productNotFoundTitle": "Product not found",
+  "@productNotFoundTitle": { "description": "Title when a product id does not exist." },
+  "productNotFoundMessage": "It may have been removed, or the link is incorrect.",
+  "@productNotFoundMessage": { "description": "Message when a product id does not exist." },
+  "backToProducts": "Back to products",
+  "@backToProducts": { "description": "Button returning to the product listing." },
+  "back": "Back",
+  "@back": { "description": "Accessibility label of the back button." },
+
+  "descriptionHeading": "Description",
+  "@descriptionHeading": { "description": "Heading above the product description." },
+  "noDescription": "No description available.",
+  "@noDescription": { "description": "Shown when a product has no description." },
+  "noReviews": "No reviews yet",
+  "@noReviews": { "description": "Shown when a product has no reviews." },
+  "newArrival": "New",
+  "@newArrival": { "description": "Compact label on cards for products without reviews." },
+  "reviewCount": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@reviewCount": {
+    "description": "Number of reviews of a product.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "ratingSemantics": "Rated {rating} out of 5",
+  "@ratingSemantics": {
+    "description": "Screen-reader text for a product rating.",
+    "placeholders": { "rating": { "type": "String" } }
+  },
+  "productCardSemantics": "{title}, {category}, {price}",
+  "@productCardSemantics": {
+    "description": "Screen-reader label of a product card.",
+    "placeholders": {
+      "title": { "type": "String" },
+      "category": { "type": "String" },
+      "price": { "type": "String" }
+    }
+  },
+  "imageUnavailable": "Image unavailable",
+  "@imageUnavailable": { "description": "Screen-reader text when a product image fails to load." }
+}

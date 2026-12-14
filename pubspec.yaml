@@ -1,0 +1,60 @@
+name: loom_group
+description: "Loom Group single-vendor e-commerce app"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management (`bloc` is pure Dart: BLoCs import it, widgets use flutter_bloc)
+  bloc: ^9.2.2
+  flutter_bloc: ^9.1.2
+  equatable: ^3.0.0
+  stream_transform: ^2.1.2
+
+  # Dependency injection & navigation
+  get_it: ^9.3.0
+  go_router: ^17.5.0
+
+  # UI
+  cupertino_icons: ^1.0.8
+
+  # Formatting & localization (version pinned by flutter_localizations)
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: ^10.0.1
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/data/
+
+  # Manrope, bundled (SIL OFL 1.1, see assets/fonts/manrope/OFL.txt) so text
+  # renders offline and identically on every platform.
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/manrope/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/manrope/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/manrope/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/manrope/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/manrope/Manrope-ExtraBold.ttf
+          weight: 800
