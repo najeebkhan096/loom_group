@@ -17,20 +17,29 @@ abstract interface class GoogleAccountSource {
 /// [GoogleAccountSource] backed by the google_sign_in plugin (Android and
 /// iOS).
 ///
-/// Android finds the project's web client id through the Google Services
-/// Gradle plugin. iOS needs its own client id, passed as [clientId].
+/// iOS needs its own client id, passed as [clientId]. Android needs the
+/// project's web client id, passed as [serverClientId]: the plugin's fallback
+/// looks the id up as a resource by name, which release builds strip.
 class PluginGoogleAccountSource implements GoogleAccountSource {
-  PluginGoogleAccountSource({GoogleSignIn? googleSignIn, this.clientId})
-    : _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+  PluginGoogleAccountSource({
+    GoogleSignIn? googleSignIn,
+    this.clientId,
+    this.serverClientId,
+  }) : _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
 
   final GoogleSignIn _googleSignIn;
+
+  /// The OAuth client of this app (iOS).
   final String? clientId;
+
+  /// The OAuth web client that Firebase Auth verifies ID tokens against.
+  final String? serverClientId;
 
   /// The plugin must be initialized exactly once, before any other call.
   Future<void>? _initialization;
 
-  Future<void> _ensureInitialized() =>
-      _initialization ??= _googleSignIn.initialize(clientId: clientId);
+  Future<void> _ensureInitialized() => _initialization ??= _googleSignIn
+      .initialize(clientId: clientId, serverClientId: serverClientId);
 
   @override
   Future<String?> pickIdToken() async {

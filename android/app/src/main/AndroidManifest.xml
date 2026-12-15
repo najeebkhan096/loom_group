@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Firebase (Auth, Firestore, Storage) and Google sign-in need the
+         network. Flutter's template grants this to debug and profile builds
+         only, so release builds must declare it here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
     <application
-        android:label="loom_group"
+        android:label="Loom Group"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

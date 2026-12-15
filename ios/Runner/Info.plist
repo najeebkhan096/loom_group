@@ -79,6 +79,15 @@
 			</array>
 		</dict>
 	</array>
+	<!-- The image picker plugin is linked into the app; App Store review
+	     requires a reason for every protected API the binary references. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos to upload.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos to upload.</string>
+	<!-- Only standard HTTPS encryption is used, so no export paperwork. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>GIDClientID</key>
 	<string>603107058129-l05r41rfc3l17q87eq47fhj1524llpsg.apps.googleusercontent.com</string>
 </dict>

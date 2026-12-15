@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "603107058129-2p7tv986hg7matnrargcnpp6bb6594dk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.loomgroup.loom_group",
+            "certificate_hash": "4c7accafaffd1a0be31ab383e6015278c1de8a36"
+          }
+        },
+        {
           "client_id": "603107058129-dv3gnej4uugmi05n2nsm4as5p2avd5i5.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

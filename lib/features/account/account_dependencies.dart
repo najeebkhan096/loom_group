@@ -11,6 +11,13 @@ import 'domain/usecases/account_use_cases.dart';
 import 'presentation/bloc/account_form/account_form_cubit.dart';
 import 'presentation/bloc/account_session/account_session_cubit.dart';
 
+/// The Firebase project's OAuth web client: `client_type` 3 in
+/// google-services.json. Android's Credential Manager issues Google ID tokens
+/// for this client, and Firebase Auth accepts them. Client ids are public.
+@visibleForTesting
+const googleWebClientId =
+    '603107058129-kiflu29c31dmktimsiu9emglrlq4e6t5.apps.googleusercontent.com';
+
 /// Registers shopper accounts.
 ///
 /// The repository follows [AppConfig.backend]: Firebase Auth with email and
@@ -22,9 +29,11 @@ void registerAccountDependencies(GetIt getIt, {required AppConfig config}) {
         DataBackend.firebase => FirebaseCustomerAuthRepository(
           auth: getIt(),
           google: PluginGoogleAccountSource(
-            // Android reads its client id from google-services.json.
             clientId: defaultTargetPlatform == TargetPlatform.iOS
                 ? DefaultFirebaseOptions.ios.iosClientId
+                : null,
+            serverClientId: defaultTargetPlatform == TargetPlatform.android
+                ? googleWebClientId
                 : null,
           ),
         ),
