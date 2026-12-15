@@ -144,6 +144,8 @@ class _ProductListViewState extends State<ProductListView> {
             label: l10n.tryAgain,
             onPressed: () => unawaited(_refresh()),
           ),
+          // Pull to refresh still works once it times out.
+          persist: false,
         ),
       );
   }

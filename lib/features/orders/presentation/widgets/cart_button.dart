@@ -112,6 +112,9 @@ class AddToCartBar extends StatelessWidget {
                 : l10n.maxQuantityReached(Cart.maxQuantityPerLine),
           ),
           action: SnackBarAction(label: l10n.viewCart, onPressed: onViewCart),
+          // A snackbar with an action persists by default; this one is only
+          // a confirmation, so let it time out.
+          persist: false,
         ),
       );
   }
