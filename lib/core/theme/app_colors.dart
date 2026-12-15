@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-/// Colour tokens of the Loom Group design system.
+/// Colour tokens of the Loons Group design system.
 ///
 /// Widgets read colours from `Theme.of(context).colorScheme` wherever a
 /// Material role fits. These tokens feed that scheme and cover the few roles

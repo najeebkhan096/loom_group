@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(const LoomApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Loom Group'), findsOneWidget);
+    expect(find.text('Loons Group'), findsOneWidget);
     expect(find.text('20 items'), findsOneWidget);
   });
 }

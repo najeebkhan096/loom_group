@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Security rules for the Loom Group store (Firestore database "default").
+// Security rules for the Loons Group store (Firestore database "default").
 //
 // * Anyone may read products: the store is public.
 // * Only admins may change products, and only with well-formed data.

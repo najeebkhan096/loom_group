@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Loom Group';
+  String get appTitle => 'Loons Group';
 
   @override
   String get appTagline => 'Curated essentials';
@@ -206,7 +206,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidInput => 'Some details are missing or invalid.';
 
   @override
-  String get adminAppTitle => 'Loom Admin';
+  String get adminAppTitle => 'Loons Admin';
 
   @override
   String get adminTagline => 'Store management';
@@ -238,7 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingAdmin => 'Loading';
 
   @override
-  String get signInTitle => 'Sign in to Loom Admin';
+  String get signInTitle => 'Sign in to Loons Admin';
 
   @override
   String get signInSubtitle => 'Manage the store’s catalogue.';
@@ -586,7 +586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSignInHeading => 'Welcome back';
 
   @override
-  String get accountSignInSubtitle => 'Sign in to your Loom Group account.';
+  String get accountSignInSubtitle => 'Sign in to your Loons Group account.';
 
   @override
   String get accountRegisterHeading => 'Create your account';

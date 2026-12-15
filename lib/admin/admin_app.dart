@@ -11,7 +11,7 @@ import 'routing/admin_router.dart';
 import 'routing/admin_routes.dart';
 import 'routing/stream_listenable.dart';
 
-/// Root widget of the Loom Admin web app.
+/// Root widget of the Loons Admin web app.
 ///
 /// It owns the admin session for the app's lifetime and provides it above
 /// the router, so the route guard and every page share it.

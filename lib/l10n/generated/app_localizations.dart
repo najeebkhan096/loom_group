@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// Application name shown in the header and task switcher.
   ///
   /// In en, this message translates to:
-  /// **'Loom Group'**
+  /// **'Loons Group'**
   String get appTitle;
 
   /// Short line under the brand name on the listing header.
@@ -397,7 +397,7 @@ abstract class AppLocalizations {
   /// Name of the admin web app.
   ///
   /// In en, this message translates to:
-  /// **'Loom Admin'**
+  /// **'Loons Admin'**
   String get adminAppTitle;
 
   /// Subtitle under the admin brand.
@@ -457,7 +457,7 @@ abstract class AppLocalizations {
   /// Heading of the admin sign-in page.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to Loom Admin'**
+  /// **'Sign in to Loons Admin'**
   String get signInTitle;
 
   /// Text under the sign-in heading.
@@ -1051,7 +1051,7 @@ abstract class AppLocalizations {
   /// Under the sign-in heading.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to your Loom Group account.'**
+  /// **'Sign in to your Loons Group account.'**
   String get accountSignInSubtitle;
 
   /// Heading of the create-account form.

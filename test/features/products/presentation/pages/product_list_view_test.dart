@@ -77,7 +77,7 @@ void main() {
         const ProductListState(status: ProductListStatus.loading),
       );
 
-      expect(find.text('Loom Group'), findsOneWidget);
+      expect(find.text('Loons Group'), findsOneWidget);
       expect(find.text('Search products'), findsOneWidget);
       expect(find.byType(ProductGridSkeleton), findsOneWidget);
       expect(find.byType(ProductCard), findsNothing);

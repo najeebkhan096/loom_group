@@ -4,7 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
-/// The Loom Group wordmark with its woven mark and tagline.
+/// The Loons Group wordmark with its woven mark and tagline.
 class BrandHeader extends StatelessWidget {
   const BrandHeader({required this.title, required this.tagline, super.key});
 

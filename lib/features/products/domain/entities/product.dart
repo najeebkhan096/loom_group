@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// A product sold in the Loom Group store.
+/// A product sold in the Loons Group store.
 ///
 /// This is a pure domain entity: it knows nothing about JSON, Firestore
 /// documents or API responses. Data-layer models map into it, so the shape of

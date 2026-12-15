@@ -3,7 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../../firebase_options.dart';
 
-/// Connection details of the Loom Group Firebase project.
+/// Connection details of the Loons Group Firebase project.
 abstract final class LoomFirebase {
   /// The project's Firestore database is a named one ("default"), not the
   /// implicit "(default)" database, so it must be addressed explicitly.

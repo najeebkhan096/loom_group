@@ -9,7 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'features/account/presentation/bloc/account_session/account_session_cubit.dart';
 import 'features/orders/presentation/bloc/cart/cart_cubit.dart';
 
-/// Root widget of the Loom Group application.
+/// Root widget of the Loons Group application.
 ///
 /// It owns the router, the shopper's account session and their cart for
 /// the app's lifetime. Dependencies must already be configured, which `main` does

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// The sign-in page's background: a soft wash with a woven-thread pattern,
-/// a nod to the Loom name, that fades out behind the form.
+/// a nod to the Loons name, that fades out behind the form.
 ///
 /// Purely decorative: it is hidden from screen readers, static (nothing to
 /// animate or distract), and repaints independently of the form.

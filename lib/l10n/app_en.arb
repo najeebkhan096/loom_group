@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
 
-  "appTitle": "Loom Group",
+  "appTitle": "Loons Group",
   "@appTitle": { "description": "Application name shown in the header and task switcher." },
   "appTagline": "Curated essentials",
   "@appTagline": { "description": "Short line under the brand name on the listing header." },
@@ -141,7 +141,7 @@
   "errorInvalidInput": "Some details are missing or invalid.",
   "@errorInvalidInput": { "description": "Shown when submitted data breaks a business rule." },
 
-  "adminAppTitle": "Loom Admin",
+  "adminAppTitle": "Loons Admin",
   "@adminAppTitle": { "description": "Name of the admin web app." },
   "adminTagline": "Store management",
   "@adminTagline": { "description": "Subtitle under the admin brand." },
@@ -162,7 +162,7 @@
   "loadingAdmin": "Loading",
   "@loadingAdmin": { "description": "Screen-reader label while the admin session is restored." },
 
-  "signInTitle": "Sign in to Loom Admin",
+  "signInTitle": "Sign in to Loons Admin",
   "@signInTitle": { "description": "Heading of the admin sign-in page." },
   "signInSubtitle": "Manage the store’s catalogue.",
   "@signInSubtitle": { "description": "Text under the sign-in heading." },
@@ -411,7 +411,7 @@
   "@accountRegisterTab": { "description": "Switches the account form to creating an account." },
   "accountSignInHeading": "Welcome back",
   "@accountSignInHeading": { "description": "Heading of the sign-in form." },
-  "accountSignInSubtitle": "Sign in to your Loom Group account.",
+  "accountSignInSubtitle": "Sign in to your Loons Group account.",
   "@accountSignInSubtitle": { "description": "Under the sign-in heading." },
   "accountRegisterHeading": "Create your account",
   "@accountRegisterHeading": { "description": "Heading of the create-account form." },

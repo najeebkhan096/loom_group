@@ -5,7 +5,7 @@ import 'admin/admin_dependencies.dart';
 import 'core/config/app_config.dart';
 import 'core/firebase/loom_firebase.dart';
 
-/// Entry point of the Loom Admin web app:
+/// Entry point of the Loons Admin web app:
 ///
 /// ```sh
 /// flutter run -d chrome -t lib/main_admin.dart

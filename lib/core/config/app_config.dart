@@ -60,7 +60,7 @@ enum DataBackend {
   /// accounts. Used by tests and for demos without a network.
   bundled,
 
-  /// The Loom Group Firebase project: Firestore for the catalogue and
+  /// The Loons Group Firebase project: Firestore for the catalogue and
   /// Firebase Auth for admins. The default.
   firebase;
 

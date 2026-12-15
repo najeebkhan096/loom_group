@@ -50,7 +50,7 @@ class PlaceOrder {
       PaymentRequest(
         amountCents: totals.totalCents,
         card: card,
-        description: 'Loom Group order, ${cart.itemCount} items',
+        description: 'Loons Group order, ${cart.itemCount} items',
       ),
     );
     final PaymentSummary payment;

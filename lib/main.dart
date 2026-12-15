@@ -5,7 +5,7 @@ import 'core/config/app_config.dart';
 import 'core/di/injection_container.dart';
 import 'core/firebase/loom_firebase.dart';
 
-/// Entry point of the Loom Group shopper app.
+/// Entry point of the Loons Group shopper app.
 ///
 /// The catalogue comes from Firebase by default; run with
 /// `--dart-define=LOOM_BACKEND=bundled` to use the catalogue bundled with

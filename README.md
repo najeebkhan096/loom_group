@@ -1,6 +1,6 @@
 # loom_group
 
-Loom Group single-vendor e-commerce app
+Loons Group single-vendor e-commerce app
 
 ## Getting Started
 
