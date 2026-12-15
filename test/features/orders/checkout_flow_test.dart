@@ -97,6 +97,12 @@ void main() {
     expect(router.state.uri.path, AppRoutes.cart);
     expect(find.text(testL10n.signInToCheckout), findsOneWidget);
 
+    // The "Added to cart" confirmation times out instead of following the
+    // shopper from screen to screen.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.addedToCart), findsNothing);
+
     await tapVisible(tester, find.text(testL10n.signInToCheckout));
     expect(router.state.uri.path, AppRoutes.account);
     expect(find.text(testL10n.accountSignInHeading), findsOneWidget);
