@@ -1,0 +1,171 @@
+rules_version = '2';
+
+// Security rules for the Loom Group store (Firestore database "default").
+//
+// * Anyone may read products: the store is public.
+// * Only admins may change products, and only with well-formed data.
+//   Ratings and review counts come from customers, so admins can't edit them.
+// * Shoppers create their own paid orders and read only their own. Admins
+//   read every order and move it along its life; nobody deletes one.
+// * An admin is an account with a document at admins/{uid}. Those documents
+//   are created by the store owner in the Firebase console; no client can
+//   write them, so nobody can make themselves an admin.
+//
+// The limits mirror ProductDraft in the app, so the app explains a problem
+// before the backend would refuse it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function productFields() {
+      return ['id', 'title', 'description', 'price', 'category', 'images',
+              'image', 'searchTerms', 'rating', 'reviewCount', 'createdAt',
+              'updatedAt'];
+    }
+
+    // Photo URLs, in order. `image` repeats the cover for older clients.
+    function hasValidImages(data) {
+      return data.images is list && data.images.size() <= 8
+        && data.image is string && data.image.size() <= 2048
+        && ((data.images.size() == 0 && data.image == '')
+            || (data.images.size() > 0 && data.image == data.images[0]
+                && data.image.matches('https?://.+')));
+    }
+
+    function isValidProduct(productId, data) {
+      return data.keys().hasAll(productFields())
+        && data.keys().hasOnly(productFields())
+        && data.id is int && data.id > 0 && string(data.id) == productId
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.description is string && data.description.size() <= 2000
+        && data.price is number && data.price >= 0 && data.price <= 100000
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 40
+        && hasValidImages(data)
+        && data.searchTerms is list && data.searchTerms.size() <= 1500
+        && data.rating is number && data.rating >= 0 && data.rating <= 5
+        && data.reviewCount is int && data.reviewCount >= 0
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && isValidProduct(productId, request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidProduct(productId, request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['title', 'description', 'price', 'category', 'images',
+                       'image', 'searchTerms', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // Catalogue bookkeeping: the next product id.
+    match /meta/catalogue {
+      allow read: if isAdmin();
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['nextProductId'])
+        && request.resource.data.nextProductId is int
+        && request.resource.data.nextProductId > 0;
+    }
+
+    // What the storefront shows without scanning the catalogue: the number
+    // of products in each category. Kept in step by admin product writes.
+    match /meta/storefront {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['categoryCounts'])
+        && request.resource.data.categoryCounts is map;
+    }
+
+    function orderFields() {
+      return ['customerId', 'customerEmail', 'lines', 'itemCount',
+              'subtotalCents', 'shippingCents', 'totalCents', 'currency',
+              'shippingAddress', 'payment', 'status', 'statusTimes',
+              'createdAt', 'updatedAt'];
+    }
+
+    // The shape of a new order. Line prices can't be checked against the
+    // catalogue here (rules have no loops); in production a server places
+    // orders and re-reads every price. Limits mirror Cart in the app.
+    function isValidNewOrder(data) {
+      return data.keys().hasAll(orderFields())
+        && data.keys().hasOnly(orderFields())
+        && data.customerId == request.auth.uid
+        && data.customerEmail is string && data.customerEmail.size() <= 320
+        && data.lines is list && data.lines.size() >= 1 && data.lines.size() <= 30
+        && data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 300
+        && data.subtotalCents is int && data.subtotalCents > 0
+        && data.shippingCents is int && data.shippingCents >= 0
+        && data.totalCents is int
+        && data.totalCents == data.subtotalCents + data.shippingCents
+        && data.currency == 'USD'
+        && data.shippingAddress is map
+        && data.payment is map
+        && data.payment.keys().hasOnly(['brand', 'last4', 'transactionId'])
+        && data.payment.last4 is string && data.payment.last4.size() == 4
+        && data.payment.transactionId is string
+        && data.payment.transactionId.size() > 0
+        && data.status == 'placed'
+        && data.statusTimes is map
+        && data.statusTimes.keys().hasOnly(['placed'])
+        && data.statusTimes.placed == request.time
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // Mirrors OrderStatus.nextStatuses in the app, with the keys of
+    // OrderStatusCodec. Delivered and cancelled orders are final.
+    function canMoveOrder(from, to) {
+      return (from == 'placed' && to in ['processing', 'cancelled'])
+        || (from == 'processing' && to in ['dispatched', 'cancelled'])
+        || (from == 'dispatched' && to in ['out_for_delivery', 'delivered'])
+        || (from == 'out_for_delivery' && to == 'delivered');
+    }
+
+    // A status change also stamps, in the tracking history, when the order
+    // reached the new status, and changes nothing else there.
+    function stampsStatusTime(before, after) {
+      return after.statusTimes is map
+        && after.statusTimes.diff(before.statusTimes).affectedKeys()
+             .hasOnly([after.status])
+        && after.statusTimes[after.status] == request.time;
+    }
+
+    match /orders/{orderId} {
+      // A shopper's queries must filter on their own id to be allowed.
+      allow read: if signedIn()
+        && (resource.data.customerId == request.auth.uid || isAdmin());
+
+      allow create: if signedIn() && isValidNewOrder(request.resource.data);
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'statusTimes', 'updatedAt'])
+        && canMoveOrder(resource.data.status, request.resource.data.status)
+        && stampsStatusTime(resource.data, request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Each account may check its own admin status, and nothing else.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+  }
+}

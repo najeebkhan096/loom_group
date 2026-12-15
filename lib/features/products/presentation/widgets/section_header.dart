@@ -6,12 +6,12 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/skeleton_box.dart';
 
 /// Heading above the product grid: the active category (or "All products")
-/// with the number of products shown.
+/// with the number of matching products, when it is known.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({required this.title, required this.count, super.key});
+  const SectionHeader({required this.title, this.count, super.key});
 
   final String title;
-  final int count;
+  final int? count;
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +32,13 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          context.l10n.productCount(count),
-          style: textTheme.labelSmall?.copyWith(fontSize: 12),
-        ),
+        if (count case final count?) ...[
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            context.l10n.productCount(count),
+            style: textTheme.labelSmall?.copyWith(fontSize: 12),
+          ),
+        ],
       ],
     );
   }

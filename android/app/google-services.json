@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "603107058129",
+    "project_id": "loomgroup-380dc",
+    "storage_bucket": "loomgroup-380dc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:603107058129:android:de667d47d4e2097e9200f0",
+        "android_client_info": {
+          "package_name": "com.loomgroup.loom_group"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "603107058129-dv3gnej4uugmi05n2nsm4as5p2avd5i5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.loomgroup.loom_group",
+            "certificate_hash": "7a85d042a736d282e86906171c627bc5cb68b55d"
+          }
+        },
+        {
+          "client_id": "603107058129-kiflu29c31dmktimsiu9emglrlq4e6t5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAqrU1ZHtS6yvHNh1wIL8F0STfO2olow8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "603107058129-kiflu29c31dmktimsiu9emglrlq4e6t5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "603107058129-l05r41rfc3l17q87eq47fhj1524llpsg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.loomgroup.loomGroup"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

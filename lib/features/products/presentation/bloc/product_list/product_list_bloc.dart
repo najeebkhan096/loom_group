@@ -8,39 +8,44 @@ import '../../../../../core/utils/event_transformers.dart';
 import '../../../../../core/utils/result.dart';
 import '../../../domain/entities/product.dart';
 import '../../../domain/entities/product_filter.dart';
-import '../../../domain/usecases/filter_products.dart';
+import '../../../domain/entities/product_page.dart';
 import '../../../domain/usecases/get_product_categories.dart';
-import '../../../domain/usecases/get_products.dart';
+import '../../../domain/usecases/get_product_page.dart';
 
 part 'product_list_event.dart';
 part 'product_list_state.dart';
 
-/// Manages the product listing: loading, refreshing, search and category
-/// filtering.
+/// Manages a paged product listing: the first page, loading more as the
+/// user scrolls, refreshing, search and category filtering. The shopper
+/// app and the admin share it.
 ///
-/// It depends only on domain use cases, never on a repository implementation
-/// or data source, so it behaves the same whatever backend sits behind them.
+/// It depends only on domain use cases, never on a repository
+/// implementation, so it behaves the same whatever backend sits behind
+/// them.
 ///
 /// Rules:
-/// * Search and category changes filter the catalogue already in memory and
-///   never trigger a data load.
+/// * A filter change loads the first page for the new filter. Changes that
+///   cannot change the result (same category, or a query differing only in
+///   case or whitespace) load nothing.
 /// * Search input is debounced. A clear is applied at once and cancels any
 ///   search still waiting.
-/// * Filter changes that cannot change the result (same category, or a query
-///   differing only in case or whitespace) skip filtering.
-/// * A load or refresh is ignored while another one is running.
+/// * Only the newest request counts: a page that arrives after the filter
+///   changed again, or after a refresh started, is dropped.
+/// * Loading more is ignored while a page is already loading, on the last
+///   page, or before the first page has loaded.
 class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
   ProductListBloc({
-    required GetProducts getProducts,
+    required GetProductPage getProductPage,
     required GetProductCategories getProductCategories,
-    required FilterProducts filterProducts,
     Duration searchDebounce = defaultSearchDebounce,
-  }) : _getProducts = getProducts,
+    int pageSize = ProductPageRequest.defaultPageSize,
+  }) : _getProductPage = getProductPage,
        _getProductCategories = getProductCategories,
-       _filterProducts = filterProducts,
+       _pageSize = pageSize,
        super(const ProductListState()) {
     on<LoadProducts>(_onLoadProducts);
     on<RefreshProducts>(_onRefreshProducts);
+    on<LoadMoreProducts>(_onLoadMore);
     on<ProductSearchEvent>(
       _onSearchEvent,
       transformer: debounceRestartable(
@@ -54,9 +59,13 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
 
   static const Duration defaultSearchDebounce = Duration(milliseconds: 300);
 
-  final GetProducts _getProducts;
+  final GetProductPage _getProductPage;
   final GetProductCategories _getProductCategories;
-  final FilterProducts _filterProducts;
+  final int _pageSize;
+
+  /// Increases with every first-page request. A response whose generation
+  /// is no longer current is out of date and dropped.
+  int _generation = 0;
 
   bool get _isBusy =>
       state.status == ProductListStatus.loading || state.isRefreshing;
@@ -66,27 +75,7 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     Emitter<ProductListState> emit,
   ) async {
     if (_isBusy) return;
-    emit(
-      state.copyWith(
-        status: ProductListStatus.loading,
-        failure: () => null,
-        refreshFailure: () => null,
-      ),
-    );
-
-    final result = await _fetchCatalogue();
-
-    switch (result) {
-      case Success(value: (final products, final categories)):
-        emit(_loaded(products, categories));
-      case FailureResult(:final failure):
-        emit(
-          state.copyWith(
-            status: ProductListStatus.failure,
-            failure: () => failure,
-          ),
-        );
-    }
+    await _loadFirstPage(emit, withCategories: true);
   }
 
   Future<void> _onRefreshProducts(
@@ -101,14 +90,61 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     }
   }
 
-  Future<void> _refresh(Emitter<ProductListState> emit) async {
-    emit(state.copyWith(isRefreshing: true, refreshFailure: () => null));
+  /// Shows the loading state and loads the first page for the current
+  /// filter, with the categories when asked.
+  Future<void> _loadFirstPage(
+    Emitter<ProductListState> emit, {
+    bool withCategories = false,
+  }) async {
+    final generation = ++_generation;
+    emit(
+      state.copyWith(
+        status: ProductListStatus.loading,
+        failure: () => null,
+        refreshFailure: () => null,
+        loadMoreFailure: () => null,
+        isLoadingMore: false,
+      ),
+    );
 
-    final result = await _fetchCatalogue();
+    final result = await _fetchFirstPage(
+      withCategories: withCategories || state.categories.isEmpty,
+    );
+    if (generation != _generation) return;
 
     switch (result) {
-      case Success(value: (final products, final categories)):
-        emit(_loaded(products, categories).copyWith(isRefreshing: false));
+      case Success(value: final first):
+        emit(_loaded(first));
+      case FailureResult(:final failure):
+        emit(
+          state.copyWith(
+            status: ProductListStatus.failure,
+            failure: () => failure,
+          ),
+        );
+    }
+  }
+
+  Future<void> _refresh(Emitter<ProductListState> emit) async {
+    final generation = ++_generation;
+    emit(
+      state.copyWith(
+        isRefreshing: true,
+        refreshFailure: () => null,
+        loadMoreFailure: () => null,
+        isLoadingMore: false,
+      ),
+    );
+
+    final result = await _fetchFirstPage(withCategories: true);
+    if (generation != _generation) {
+      emit(state.copyWith(isRefreshing: false));
+      return;
+    }
+
+    switch (result) {
+      case Success(value: final first):
+        emit(_loaded(first).copyWith(isRefreshing: false));
       case FailureResult(:final failure) when state.hasProducts:
         // Keep what the user is looking at; report the problem unobtrusively.
         emit(
@@ -125,7 +161,51 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     }
   }
 
-  void _onSearchEvent(
+  Future<void> _onLoadMore(
+    LoadMoreProducts event,
+    Emitter<ProductListState> emit,
+  ) async {
+    final cursor = state.nextCursor;
+    if (state.status != ProductListStatus.success ||
+        cursor == null ||
+        state.isLoadingMore ||
+        state.isRefreshing) {
+      return;
+    }
+
+    final generation = _generation;
+    emit(state.copyWith(isLoadingMore: true, loadMoreFailure: () => null));
+
+    final result = await _getProductPage(
+      ProductPageRequest(
+        filter: state.filter,
+        after: cursor,
+        pageSize: _pageSize,
+      ),
+    );
+    if (generation != _generation) return;
+
+    switch (result) {
+      case Success(value: final page):
+        final known = {for (final product in state.products) product.id};
+        emit(
+          state.copyWith(
+            isLoadingMore: false,
+            products: List.unmodifiable([
+              ...state.products,
+              ...page.products.where((product) => !known.contains(product.id)),
+            ]),
+            nextCursor: () => page.nextCursor,
+          ),
+        );
+      case FailureResult(:final failure):
+        emit(
+          state.copyWith(isLoadingMore: false, loadMoreFailure: () => failure),
+        );
+    }
+  }
+
+  Future<void> _onSearchEvent(
     ProductSearchEvent event,
     Emitter<ProductListState> emit,
   ) {
@@ -133,65 +213,99 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
       SearchProducts(:final query) => query,
       ClearSearch() => '',
     };
-    _applyFilter(state.filter.withQuery(query), emit);
+    return _applyFilter(state.filter.withQuery(query), emit);
   }
 
-  void _onFilterByCategory(
+  Future<void> _onFilterByCategory(
     FilterProductsByCategory event,
     Emitter<ProductListState> emit,
-  ) {
+  ) async {
     final category = event.category;
     // Ignore categories the catalogue does not offer (for example a stale UI).
     if (category != null && !state.categories.contains(category)) return;
-    _applyFilter(state.filter.withCategory(category), emit);
+    await _applyFilter(state.filter.withCategory(category), emit);
   }
 
-  void _onResetCategory(ResetCategory event, Emitter<ProductListState> emit) {
-    _applyFilter(state.filter.withCategory(null), emit);
-  }
+  Future<void> _onResetCategory(
+    ResetCategory event,
+    Emitter<ProductListState> emit,
+  ) => _applyFilter(state.filter.withCategory(null), emit);
 
-  /// Stores [filter] and recomputes the visible products only if the filter
-  /// can actually change them.
-  void _applyFilter(ProductFilter filter, Emitter<ProductListState> emit) {
+  /// Stores [filter] and loads its first page, unless the filter can't
+  /// change the result.
+  Future<void> _applyFilter(
+    ProductFilter filter,
+    Emitter<ProductListState> emit,
+  ) async {
     if (filter == state.filter) return;
-
-    final visibleProducts = filter.isEquivalentTo(state.filter)
-        ? state.visibleProducts
-        : _filterProducts(state.allProducts, filter);
-
-    emit(state.copyWith(filter: filter, visibleProducts: visibleProducts));
+    final equivalent = filter.isEquivalentTo(state.filter);
+    emit(state.copyWith(filter: filter));
+    if (equivalent && state.status == ProductListStatus.success) return;
+    if (state.status == ProductListStatus.initial) return;
+    await _loadFirstPage(emit);
   }
 
-  /// Builds the success state for a freshly loaded catalogue, keeping the
-  /// user's filter. A selected category that no longer exists is dropped.
-  ProductListState _loaded(List<Product> products, List<String> categories) {
-    final category = state.selectedCategory;
-    final filter = category != null && !categories.contains(category)
-        ? state.filter.withCategory(null)
-        : state.filter;
+  /// The success state for a freshly loaded first page.
+  ProductListState _loaded(_FirstPage first) => state.copyWith(
+    status: ProductListStatus.success,
+    filter: first.filter,
+    products: first.page.products,
+    nextCursor: () => first.page.nextCursor,
+    totalCount: () => first.page.totalCount,
+    categories: first.categories,
+    failure: () => null,
+  );
 
-    return state.copyWith(
-      status: ProductListStatus.success,
-      allProducts: products,
-      categories: categories,
-      filter: filter,
-      visibleProducts: _filterProducts(products, filter),
-      failure: () => null,
-    );
-  }
-
-  /// Loads products and categories in parallel. Both are required to render
-  /// the screen, so the first failure wins.
-  Future<Result<(List<Product>, List<String>)>> _fetchCatalogue() async {
-    final (products, categories) = await (
-      _getProducts(),
-      _getProductCategories(),
+  /// Loads the first page for the current filter, and the categories in
+  /// parallel when asked. Both are required to render the screen, so the
+  /// first failure wins.
+  ///
+  /// A selected category the catalogue no longer offers is dropped, and the
+  /// page loaded again without it.
+  Future<Result<_FirstPage>> _fetchFirstPage({
+    required bool withCategories,
+  }) async {
+    final filter = state.filter;
+    final Future<Result<List<String>?>> categoriesRequest = withCategories
+        ? _getProductCategories()
+        : Future.value(const Success<List<String>?>(null));
+    final (page, categories) = await (
+      _getProductPage(ProductPageRequest(filter: filter, pageSize: _pageSize)),
+      categoriesRequest,
     ).wait;
 
-    return switch ((products, categories)) {
-      (Success(value: final p), Success(value: final c)) => Success((p, c)),
-      (FailureResult(:final failure), _) => FailureResult(failure),
-      (_, FailureResult(:final failure)) => FailureResult(failure),
-    };
+    switch ((page, categories)) {
+      case (FailureResult(:final failure), _):
+        return FailureResult(failure);
+      case (_, FailureResult(:final failure)):
+        return FailureResult(failure);
+      case (Success(value: final page), Success(value: final categories)):
+        final category = filter.category;
+        if (categories == null ||
+            category == null ||
+            categories.contains(category)) {
+          return Success(_FirstPage(filter, page, categories));
+        }
+        final withoutCategory = filter.withCategory(null);
+        final retry = await _getProductPage(
+          ProductPageRequest(filter: withoutCategory, pageSize: _pageSize),
+        );
+        return switch (retry) {
+          Success(value: final page) => Success(
+            _FirstPage(withoutCategory, page, categories),
+          ),
+          FailureResult(:final failure) => FailureResult(failure),
+        };
+    }
   }
+}
+
+/// A loaded first page, with the filter it was loaded for and, when they
+/// were loaded too, the categories.
+final class _FirstPage {
+  const _FirstPage(this.filter, this.page, this.categories);
+
+  final ProductFilter filter;
+  final ProductPage page;
+  final List<String>? categories;
 }

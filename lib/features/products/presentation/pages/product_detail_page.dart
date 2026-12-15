@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection_container.dart';
@@ -20,17 +21,23 @@ import '../widgets/product_detail_info.dart';
 /// product already known to the listing, if any (see [ProductDetailCubit]).
 /// Navigation is passed in through [onBack], so the screen doesn't know about
 /// the router.
+///
+/// [bottomBarBuilder] adds a bar under a loaded product, for example "Add to
+/// cart". The app shell supplies it, so this feature doesn't depend on the
+/// cart.
 class ProductDetailPage extends StatelessWidget {
   const ProductDetailPage({
     required this.productId,
     required this.onBack,
     this.preview,
+    this.bottomBarBuilder,
     super.key,
   });
 
   final int? productId;
   final VoidCallback onBack;
   final Product? preview;
+  final ProductBarBuilder? bottomBarBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -39,16 +46,27 @@ class ProductDetailPage extends StatelessWidget {
 
     return BlocProvider(
       create: (_) => sl<ProductDetailCubit>()..load(id, preview: preview),
-      child: ProductDetailView(onBack: onBack),
+      child: ProductDetailView(
+        onBack: onBack,
+        bottomBarBuilder: bottomBarBuilder,
+      ),
     );
   }
 }
 
+/// Builds a bar shown under [product].
+typedef ProductBarBuilder = Widget Function(Product product);
+
 /// The product details UI. Reads [ProductDetailCubit] from the context.
 class ProductDetailView extends StatelessWidget {
-  const ProductDetailView({required this.onBack, super.key});
+  const ProductDetailView({
+    required this.onBack,
+    this.bottomBarBuilder,
+    super.key,
+  });
 
   final VoidCallback onBack;
+  final ProductBarBuilder? bottomBarBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +76,7 @@ class ProductDetailView extends StatelessWidget {
         ProductDetailLoaded(:final product) => _DetailScaffold(
           onBack: onBack,
           product: product,
+          bottomBar: bottomBarBuilder?.call(product),
         ),
         ProductDetailNotFound() => ProductNotFoundView(onBack: onBack),
         ProductDetailFailure(:final failure) => _MessageScaffold(
@@ -100,10 +119,11 @@ class ProductNotFoundView extends StatelessWidget {
 
 /// The image-and-content layout, with a skeleton while [product] is null.
 class _DetailScaffold extends StatelessWidget {
-  const _DetailScaffold({required this.onBack, this.product});
+  const _DetailScaffold({required this.onBack, this.product, this.bottomBar});
 
   final VoidCallback onBack;
   final Product? product;
+  final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) {
@@ -112,30 +132,55 @@ class _DetailScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      body: CustomScrollView(
-        slivers: [
-          ProductDetailAppBar(onBack: onBack, product: product),
-          SliverToBoxAdapter(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    gutter,
-                    0,
-                    gutter,
-                    AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  child: product == null
-                      ? const ProductDetailInfoSkeleton()
-                      : ProductDetailInfo(product: product),
-                ),
+      bottomNavigationBar: bottomBar,
+      body: Stack(
+        children: [
+          Semantics(
+            sortKey: const OrdinalSortKey(1),
+            child: _content(context, product, gutter),
+          ),
+          // Painted above the content, but read first by screen readers.
+          PositionedDirectional(
+            top: ProductDetailAppBar.backButtonTop(context),
+            start: gutter,
+            child: Semantics(
+              sortKey: const OrdinalSortKey(0),
+              child: CircleIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: context.l10n.back,
+                onPressed: onBack,
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _content(BuildContext context, Product? product, double gutter) {
+    return CustomScrollView(
+      slivers: [
+        ProductDetailAppBar(product: product),
+        SliverToBoxAdapter(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  gutter,
+                  0,
+                  gutter,
+                  AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+                ),
+                child: product == null
+                    ? const ProductDetailInfoSkeleton()
+                    : ProductDetailInfo(product: product),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

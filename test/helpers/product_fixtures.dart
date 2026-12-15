@@ -8,6 +8,7 @@ Product buildProduct({
   double price = 219,
   String category = 'Bags',
   String image = 'https://example.com/bag.png',
+  List<String>? images,
   double rating = 4.8,
   int reviewCount = 87,
 }) => Product(
@@ -16,7 +17,7 @@ Product buildProduct({
   description: description,
   price: price,
   category: category,
-  image: image,
+  images: images ?? [if (image.isNotEmpty) image],
   rating: rating,
   reviewCount: reviewCount,
 );

@@ -2,25 +2,31 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/circle_icon_button.dart';
 import '../../domain/entities/product.dart';
 import 'product_card.dart';
-import 'product_image.dart';
+import 'product_gallery.dart';
 
-/// Collapsing app bar of the details screen: a large product image with a
-/// floating back button, and a rounded sheet edge that the content scrolls
-/// up into.
+/// Collapsing app bar of the details screen: the product's photos and a
+/// rounded sheet edge that the content scrolls up into.
+///
+/// The back button is not part of it: the app bar clips its toolbar, which
+/// would cut off the button's shadow, so the page floats the button above
+/// the scroll view instead (see [ProductDetailAppBar.backButtonTop]).
 ///
 /// With no [product] (while loading) it shows the empty image well, so the
 /// layout does not change when the product arrives.
 class ProductDetailAppBar extends StatelessWidget {
-  const ProductDetailAppBar({required this.onBack, this.product, super.key});
+  const ProductDetailAppBar({this.product, super.key});
 
-  final VoidCallback onBack;
   final Product? product;
+
+  /// Distance from the top of the screen to a floating back button that is
+  /// centred in the collapsed toolbar.
+  static double backButtonTop(BuildContext context) =>
+      MediaQuery.paddingOf(context).top +
+      (kToolbarHeight - AppSizes.minTouchTarget) / 2;
 
   static const double _sheetEdgeHeight = AppSpacing.xl;
 
@@ -33,7 +39,6 @@ class ProductDetailAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     final topInset = MediaQuery.paddingOf(context).top;
-    final gutter = AppSpacing.pageGutter(screen.width);
     final product = this.product;
 
     return SliverAppBar(
@@ -42,30 +47,18 @@ class ProductDetailAppBar extends StatelessWidget {
       backgroundColor: AppColors.surfaceMuted,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
-      leadingWidth: gutter + AppSizes.minTouchTarget,
-      leading: Padding(
-        padding: EdgeInsetsDirectional.only(start: gutter),
-        child: Center(
-          child: CircleIconButton(
-            icon: Icons.arrow_back_rounded,
-            tooltip: context.l10n.back,
-            onPressed: onBack,
-          ),
-        ),
-      ),
       flexibleSpace: FlexibleSpaceBar(
         background: product == null
             ? const ColoredBox(color: AppColors.surfaceMuted)
-            : ProductImage(
-                imageUrl: product.image,
+            : ProductGallery(
+                product: product,
                 heroTag: productImageHeroTag(product.id),
-                semanticLabel: product.title,
-                placeholderIconSize: 48,
+                indicatorBottom: _sheetEdgeHeight + AppSpacing.sm,
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.xxl,
                   topInset + kToolbarHeight,
                   AppSpacing.xxl,
-                  _sheetEdgeHeight + AppSpacing.md,
+                  _sheetEdgeHeight + AppSpacing.xl,
                 ),
               ),
       ),
