@@ -3,8 +3,11 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:loom_group/core/errors/failures.dart';
 import 'package:loom_group/core/utils/result.dart';
+import 'package:loom_group/features/products/data/models/product_search_index.dart';
 import 'package:loom_group/features/products/data/repositories/firestore_product_repository.dart';
 import 'package:loom_group/features/products/domain/entities/product.dart';
+import 'package:loom_group/features/products/domain/entities/product_filter.dart';
+import 'package:loom_group/features/products/domain/entities/product_page.dart';
 
 Map<String, Object?> productDoc(
   int id, {
@@ -18,6 +21,7 @@ Map<String, Object?> productDoc(
   'price': price,
   'category': category,
   'image': 'https://example.com/$id.png',
+  ProductSearchIndex.field: ProductSearchIndex.termsFor('$title $id'),
   'rating': 4.5,
   'reviewCount': 12,
   'createdAt': Timestamp.now(),
@@ -121,5 +125,113 @@ void main() {
     final result = await repository.getCategories();
 
     expect((result as Success<List<String>>).value, ['Bags', 'watches']);
+  });
+
+  group('getProductPage', () {
+    Future<ProductPage> page(
+      ProductFilter filter, {
+      int? after,
+      int pageSize = 2,
+    }) async {
+      final result = await repository.getProductPage(
+        ProductPageRequest(filter: filter, after: after, pageSize: pageSize),
+      );
+      return (result as Success<ProductPage>).value;
+    }
+
+    setUp(() async {
+      await add(
+        productDoc(1, title: 'Moonphase Chronograph', category: 'Watches'),
+      );
+      await add(productDoc(2, title: 'Leather Hobo Bag'));
+      await add(productDoc(3, title: 'Steel Chronograph', category: 'Watches'));
+      await add(productDoc(4, title: 'Navy Leather Tote'));
+      await add(productDoc(5, title: 'Pearl Clutch'));
+    });
+
+    test('pages through the catalogue in id order', () async {
+      final first = await page(ProductFilter.none);
+      expect(first.products.map((p) => p.id), [1, 2]);
+      expect(first.nextCursor, 2);
+
+      final second = await page(ProductFilter.none, after: first.nextCursor);
+      expect(second.products.map((p) => p.id), [3, 4]);
+
+      final last = await page(ProductFilter.none, after: second.nextCursor);
+      expect(last.products.map((p) => p.id), [5]);
+      expect(last.hasMore, isFalse);
+    });
+
+    test('filters by category in the query', () async {
+      final watches = await page(
+        const ProductFilter(category: 'Watches'),
+        pageSize: 5,
+      );
+
+      expect(watches.products.map((p) => p.id), [1, 3]);
+      expect(watches.hasMore, isFalse);
+    });
+
+    test('matches any part of a title word, ignoring case', () async {
+      final result = await page(
+        const ProductFilter(query: 'CHRONO'),
+        pageSize: 5,
+      );
+
+      expect(result.products.map((p) => p.id), [1, 3]);
+    });
+
+    test('requires every search word, in any order', () async {
+      final result = await page(
+        const ProductFilter(query: 'leather tote'),
+        pageSize: 5,
+      );
+
+      expect(result.products.map((p) => p.id), [4]);
+    });
+
+    test('combines search and category', () async {
+      final result = await page(
+        const ProductFilter(query: 'leather', category: 'Bags'),
+        pageSize: 5,
+      );
+
+      expect(result.products.map((p) => p.id), [2, 4]);
+    });
+
+    test('fills a page past documents that fail the extra words', () async {
+      final result = await page(const ProductFilter(query: 'tote leather'));
+
+      expect(result.products.map((p) => p.id), [4]);
+    });
+
+    test('skips malformed documents', () async {
+      await add({'id': 6, 'title': '', 'price': 1});
+
+      final result = await page(ProductFilter.none, pageSize: 10);
+
+      expect(result.products.map((p) => p.id), [1, 2, 3, 4, 5]);
+    });
+  });
+
+  group('getCategories', () {
+    test('reads the storefront counts, skipping empty categories', () async {
+      await firestore.collection('meta').doc('storefront').set({
+        'categoryCounts': {'Watches': 2, 'bags': 3, 'Shoes': 0},
+      });
+
+      final result = await repository.getCategories();
+
+      expect((result as Success<List<String>>).value, ['bags', 'Watches']);
+    });
+
+    test('derives them from the products without storefront counts', () async {
+      await add(productDoc(1, category: 'Watches'));
+      await add(productDoc(2));
+
+      final result = await repository.getCategories();
+
+      expect((result as Success<List<String>>).value, ['Bags', 'Watches']);
+    });
   });
 }

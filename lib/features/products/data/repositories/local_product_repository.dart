@@ -2,6 +2,7 @@ import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/result.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_page.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/product_local_data_source.dart';
 
@@ -9,8 +10,9 @@ import '../datasources/product_local_data_source.dart';
 /// in-memory copy of the catalogue.
 ///
 /// Caching policy:
-/// * [getProducts] always reads the source, so pull-to-refresh returns fresh
-///   data, and keeps the result in memory.
+/// * [getProducts] and the first [getProductPage] always read the source, so
+///   pull-to-refresh returns fresh data, and keep the result in memory.
+///   Later pages are sliced from memory.
 /// * [getCategories] and [getProductById] reuse the in-memory catalogue when
 ///   it is available and only load it when it is not, for example when the
 ///   app is deep-linked straight to a product.
@@ -31,6 +33,37 @@ class LocalProductRepository implements ProductRepository {
   @override
   Future<Result<List<Product>>> getProducts() =>
       _guard(() => _loadCatalogue(forceRefresh: true));
+
+  /// Filters the catalogue in memory. The first page reloads the file, as
+  /// [getProducts] does, so pull-to-refresh picks up changes.
+  @override
+  Future<Result<ProductPage>> getProductPage(ProductPageRequest request) =>
+      _guard(() async {
+        final products = await _loadCatalogue(
+          forceRefresh: request.isFirstPage,
+        );
+        final matches = request.filter.isActive
+            ? products.where(request.filter.matches).toList()
+            : products;
+        final after = request.after;
+        final start = after == null ? 0 : _startAfter(matches, after);
+        final end = (start + request.pageSize).clamp(start, matches.length);
+        final page = matches.sublist(start, end);
+        return ProductPage(
+          products: List.unmodifiable(page),
+          nextCursor: end < matches.length ? page.last.id : null,
+          totalCount: request.isFirstPage ? matches.length : null,
+        );
+      });
+
+  /// The index after the product with id [after]. If that product is gone,
+  /// the first product with a higher id, so no page is shown twice.
+  static int _startAfter(List<Product> products, int after) {
+    final index = products.indexWhere((product) => product.id == after);
+    if (index >= 0) return index + 1;
+    final next = products.indexWhere((product) => product.id > after);
+    return next < 0 ? products.length : next;
+  }
 
   @override
   Future<Result<List<String>>> getCategories() => _guard(() async {

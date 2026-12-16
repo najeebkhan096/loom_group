@@ -80,6 +80,39 @@ final class InvalidInputFailure extends Failure {
   const InvalidInputFailure([super.debugMessage]);
 }
 
+/// Why a card payment was refused.
+enum PaymentDeclineReason {
+  /// The bank refused without saying why.
+  declined,
+  insufficientFunds,
+  expiredCard,
+  incorrectCvc,
+
+  /// The payment provider failed; trying again may work.
+  processingError,
+}
+
+/// The card was not charged.
+final class PaymentDeclinedFailure extends Failure {
+  const PaymentDeclinedFailure(this.reason, [super.debugMessage]);
+
+  final PaymentDeclineReason reason;
+
+  @override
+  List<Object?> get props => [reason, debugMessage];
+}
+
+/// The requested order does not exist, or belongs to someone else.
+final class OrderNotFoundFailure extends Failure {
+  const OrderNotFoundFailure([super.debugMessage]);
+}
+
+/// The data changed since it was read, for example an order another admin
+/// updated meanwhile. Reloading shows the current state.
+final class ConflictFailure extends Failure {
+  const ConflictFailure([super.debugMessage]);
+}
+
 /// Any error that was not anticipated by the layers below.
 final class UnexpectedFailure extends Failure {
   const UnexpectedFailure([super.debugMessage]);

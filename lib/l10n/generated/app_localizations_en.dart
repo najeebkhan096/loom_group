@@ -68,6 +68,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'New arrivals are on their way. Pull down to check again.';
 
   @override
+  String get loadingMoreProducts => 'Loading more products';
+
+  @override
+  String get loadMoreFailed => 'Couldn’t load more products.';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get endOfList => 'You’ve seen everything';
+
+  @override
+  String shownOfTotal(int shown, int total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
   String get loadingProducts => 'Loading products';
 
   @override
@@ -388,7 +405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailsSection => 'Details';
 
   @override
-  String get imageSection => 'Image';
+  String get imageSection => 'Photos';
 
   @override
   String get reviewsSection => 'Reviews';
@@ -415,16 +432,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldDescription => 'Description';
 
   @override
-  String get fieldImageUrl => 'Image URL';
+  String get addPhotos => 'Add photos';
 
   @override
-  String get fieldImageUrlHint => 'https://';
+  String photosHelp(int max, String size) {
+    return 'Up to $max photos in JPEG, PNG or WebP, $size each at most. The first photo is the cover; drag to reorder.';
+  }
+
+  @override
+  String photoCount(int count, int max) {
+    return '$count of $max';
+  }
+
+  @override
+  String get coverPhoto => 'Cover';
+
+  @override
+  String get newPhoto => 'New';
+
+  @override
+  String get makeCover => 'Make cover photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get movePhotoEarlier => 'Move earlier';
+
+  @override
+  String get movePhotoLater => 'Move later';
+
+  @override
+  String photoPosition(int index, int count) {
+    return 'Photo $index of $count';
+  }
+
+  @override
+  String get photoProblemTooLarge => 'Too large';
+
+  @override
+  String get photoProblemType => 'Unsupported format';
+
+  @override
+  String get uploadingPhotos => 'Uploading photos and saving';
 
   @override
   String get optionalField => 'Optional';
 
   @override
-  String get imagePreviewEmpty => 'Add an image URL to see a preview.';
+  String get photosEmpty => 'No photos yet. Products with photos sell better.';
 
   @override
   String get reviewsManagedNotice =>
@@ -460,8 +516,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get imageUrlInvalid =>
-      'Enter a full web address that starts with https:// or http://.';
+  String tooManyImages(int max) {
+    return 'A product can have up to $max photos. Remove some.';
+  }
+
+  @override
+  String imageTooLarge(String size) {
+    return 'Each photo must be $size or smaller. Remove the marked photos.';
+  }
+
+  @override
+  String get imageTypeUnsupported =>
+      'Use JPEG, PNG or WebP photos. Remove the marked photos.';
 
   @override
   String get formHasErrors => 'Check the highlighted fields.';
@@ -577,4 +643,377 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountBrowsingNote => 'Browsing never needs an account.';
+
+  @override
+  String get paymentDeclined => 'Your card was declined. Try another card.';
+
+  @override
+  String get paymentInsufficientFunds =>
+      'Your card has insufficient funds. Try another card.';
+
+  @override
+  String get paymentExpiredCard => 'Your card has expired. Try another card.';
+
+  @override
+  String get paymentIncorrectCvc => 'The security code is incorrect.';
+
+  @override
+  String get paymentProcessingError =>
+      'The payment couldn’t be processed. Try again in a moment.';
+
+  @override
+  String get orderNotFound => 'We couldn’t find that order.';
+
+  @override
+  String get errorConflict =>
+      'This changed since you opened it. Reload to see the latest.';
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String cartButtonLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cart, $count items',
+      one: 'Cart, 1 item',
+      zero: 'Cart, empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addToCart => 'Add to cart';
+
+  @override
+  String get addedToCart => 'Added to cart';
+
+  @override
+  String get viewCart => 'View cart';
+
+  @override
+  String inCartCount(int count) {
+    return '$count in your cart';
+  }
+
+  @override
+  String get cartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get cartEmptyMessage =>
+      'Browse the collection and add something you love.';
+
+  @override
+  String get continueShopping => 'Continue shopping';
+
+  @override
+  String quantityLabel(int quantity) {
+    return 'Quantity $quantity';
+  }
+
+  @override
+  String get increaseQuantity => 'Add one';
+
+  @override
+  String get decreaseQuantity => 'Remove one';
+
+  @override
+  String get removeFromCart => 'Remove';
+
+  @override
+  String maxQuantityReached(int max) {
+    return 'You can order up to $max of each item.';
+  }
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get shipping => 'Shipping';
+
+  @override
+  String get shippingFree => 'Free';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String freeShippingProgress(String amount) {
+    return 'Add $amount more for free shipping.';
+  }
+
+  @override
+  String get freeShippingUnlocked => 'Free shipping unlocked.';
+
+  @override
+  String get checkout => 'Checkout';
+
+  @override
+  String get signInToCheckout => 'Sign in to check out';
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String get shippingSection => 'Shipping address';
+
+  @override
+  String get paymentSection => 'Payment';
+
+  @override
+  String get orderSummary => 'Order summary';
+
+  @override
+  String get fieldFullName => 'Full name';
+
+  @override
+  String get fieldPhone => 'Phone';
+
+  @override
+  String get fieldAddressLine1 => 'Address';
+
+  @override
+  String get fieldAddressLine2 => 'Apartment, suite, floor (optional)';
+
+  @override
+  String get fieldCity => 'City';
+
+  @override
+  String get fieldPostalCode => 'Postal code (optional)';
+
+  @override
+  String get fieldCountry => 'Country';
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String fieldTooLong(int max) {
+    return 'Keep this to $max characters or fewer.';
+  }
+
+  @override
+  String get invalidPhone => 'Enter a phone number with 7 to 15 digits.';
+
+  @override
+  String get fieldCardNumber => 'Card number';
+
+  @override
+  String get fieldExpiry => 'Expiry (MM/YY)';
+
+  @override
+  String get fieldCvc => 'Security code';
+
+  @override
+  String get fieldCardHolder => 'Name on card';
+
+  @override
+  String get cardInvalidNumber => 'Check the card number.';
+
+  @override
+  String get cardInvalidExpiry => 'Enter the expiry as MM/YY.';
+
+  @override
+  String get cardExpired => 'This card has expired.';
+
+  @override
+  String cardInvalidCvc(int digits) {
+    return 'Enter the $digits-digit security code.';
+  }
+
+  @override
+  String get testModeTitle => 'Test mode: no real payment is taken';
+
+  @override
+  String get testModeMessage =>
+      'Tap a test card to use it. Any future expiry date and any security code work.';
+
+  @override
+  String get testCardSucceeds => 'Payment succeeds';
+
+  @override
+  String payButton(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get processingPayment => 'Processing payment';
+
+  @override
+  String get securePaymentNote =>
+      'Card details go straight to the payment provider. The store never keeps them.';
+
+  @override
+  String get cardPreviewLabel => 'Card preview';
+
+  @override
+  String get cardHolderPlaceholder => 'YOUR NAME';
+
+  @override
+  String get orderPlacedTitle => 'Thank you for your order';
+
+  @override
+  String orderPlacedMessage(String number) {
+    return 'Order $number is confirmed and paid. We’ll let you know when it ships.';
+  }
+
+  @override
+  String get viewMyOrders => 'View my orders';
+
+  @override
+  String get myOrdersTitle => 'My orders';
+
+  @override
+  String get myOrders => 'My orders';
+
+  @override
+  String get ordersEmptyTitle => 'No orders yet';
+
+  @override
+  String get ordersEmptyMessage => 'Orders you place appear here.';
+
+  @override
+  String orderNumberLabel(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String orderPlacedOn(String date) {
+    return 'Placed $date';
+  }
+
+  @override
+  String orderItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String paidWithCard(String brand, String last4) {
+    return '$brand ending in $last4';
+  }
+
+  @override
+  String get paymentReference => 'Payment reference';
+
+  @override
+  String get signInToSeeOrders => 'Sign in to see your orders.';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get orderStatusPaid => 'Paid';
+
+  @override
+  String get orderStatusProcessing => 'Processing';
+
+  @override
+  String get orderStatusShipped => 'Shipped';
+
+  @override
+  String get orderStatusDelivered => 'Delivered';
+
+  @override
+  String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String get loadingOrders => 'Loading orders';
+
+  @override
+  String quantityTimesPrice(int quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String get navOrders => 'Orders';
+
+  @override
+  String get ordersSubtitle => 'Track, fulfil and refund customer orders.';
+
+  @override
+  String get allStatuses => 'All';
+
+  @override
+  String get columnOrder => 'Order';
+
+  @override
+  String get columnCustomer => 'Customer';
+
+  @override
+  String get columnDate => 'Date';
+
+  @override
+  String get columnTotal => 'Total';
+
+  @override
+  String get columnStatus => 'Status';
+
+  @override
+  String get customerSection => 'Customer';
+
+  @override
+  String get itemsSection => 'Items';
+
+  @override
+  String get statusSection => 'Status';
+
+  @override
+  String markOrderAs(String status) {
+    return 'Mark as $status';
+  }
+
+  @override
+  String get cancelAndRefund => 'Cancel and refund';
+
+  @override
+  String get cancelOrderTitle => 'Cancel this order?';
+
+  @override
+  String cancelOrderMessage(String amount) {
+    return 'The customer is refunded $amount. This can’t be undone.';
+  }
+
+  @override
+  String get keepOrder => 'Keep order';
+
+  @override
+  String orderStatusUpdated(String status) {
+    return 'Order marked as $status.';
+  }
+
+  @override
+  String get orderFinalNotice =>
+      'This order is complete. Its status can’t change.';
+
+  @override
+  String get backToOrders => 'Orders';
+
+  @override
+  String get ordersEmptyAdmin =>
+      'No orders match. New orders appear here as customers check out.';
+
+  @override
+  String get statOrders => 'Orders';
+
+  @override
+  String get testCardDeclined => 'Declined';
+
+  @override
+  String get testCardNoFunds => 'Insufficient funds';
+
+  @override
+  String get testCardExpired => 'Expired card';
+
+  @override
+  String get testCardWrongCvc => 'Wrong security code';
+
+  @override
+  String get testCardError => 'Processing error';
 }

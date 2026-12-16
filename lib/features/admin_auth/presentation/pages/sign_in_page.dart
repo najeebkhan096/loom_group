@@ -13,6 +13,7 @@ import '../../../../core/widgets/inline_message.dart';
 import '../../domain/entities/admin_credentials.dart';
 import '../bloc/admin_session/admin_session_cubit.dart';
 import '../bloc/sign_in/sign_in_cubit.dart';
+import '../widgets/sign_in_backdrop.dart';
 
 /// Route entry for the admin sign-in page.
 class SignInPage extends StatelessWidget {
@@ -67,128 +68,133 @@ class _SignInViewState extends State<SignInView> {
     final capabilities = widget.capabilities;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: AppRadius.lgAll,
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xxl),
-                  child: BlocBuilder<SignInCubit, SignInState>(
-                    builder: (context, state) => AutofillGroup(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: LoomMark(size: 44),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              l10n.signInTitle,
-                              style: textTheme.titleLarge,
+      body: SignInBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: AppRadius.lgAll,
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xxl),
+                    child: BlocBuilder<SignInCubit, SignInState>(
+                      builder: (context, state) => AutofillGroup(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: LoomMark(size: 44),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.xxs),
-                          Text(l10n.signInSubtitle, style: textTheme.bodySmall),
-                          if (!capabilities.supportsSignIn) ...[
                             const SizedBox(height: AppSpacing.lg),
-                            InlineMessage(
-                              message: l10n.signInUnavailableNotice,
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.signInTitle,
+                                style: textTheme.titleLarge,
+                              ),
                             ),
-                          ],
-                          const SizedBox(height: AppSpacing.xl),
-                          TextField(
-                            controller: _email,
-                            enabled: !state.isLocked,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [
-                              AutofillHints.username,
-                              AutofillHints.email,
+                            const SizedBox(height: AppSpacing.xxs),
+                            Text(
+                              l10n.signInSubtitle,
+                              style: textTheme.bodySmall,
+                            ),
+                            if (!capabilities.supportsSignIn) ...[
+                              const SizedBox(height: AppSpacing.lg),
+                              InlineMessage(
+                                message: l10n.signInUnavailableNotice,
+                              ),
                             ],
-                            autocorrect: false,
-                            textInputAction: TextInputAction.next,
-                            onChanged: (_) =>
-                                context.read<SignInCubit>().emailEdited(),
-                            decoration: InputDecoration(
-                              labelText: l10n.emailLabel,
-                              errorText: state.emailError?.message(l10n),
+                            const SizedBox(height: AppSpacing.xl),
+                            TextField(
+                              controller: _email,
+                              enabled: !state.isLocked,
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [
+                                AutofillHints.username,
+                                AutofillHints.email,
+                              ],
+                              autocorrect: false,
+                              textInputAction: TextInputAction.next,
+                              onChanged: (_) =>
+                                  context.read<SignInCubit>().emailEdited(),
+                              decoration: InputDecoration(
+                                labelText: l10n.emailLabel,
+                                errorText: state.emailError?.message(l10n),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          TextField(
-                            controller: _password,
-                            enabled: !state.isLocked,
-                            obscureText: _obscurePassword,
-                            autofillHints: const [AutofillHints.password],
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            textInputAction: TextInputAction.done,
-                            onChanged: (_) =>
-                                context.read<SignInCubit>().passwordEdited(),
-                            onSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: l10n.passwordLabel,
-                              errorText: state.passwordError?.message(l10n),
-                              suffixIcon: IconButton(
-                                tooltip: _obscurePassword
-                                    ? l10n.showPassword
-                                    : l10n.hidePassword,
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
+                            const SizedBox(height: AppSpacing.md),
+                            TextField(
+                              controller: _password,
+                              enabled: !state.isLocked,
+                              obscureText: _obscurePassword,
+                              autofillHints: const [AutofillHints.password],
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              textInputAction: TextInputAction.done,
+                              onChanged: (_) =>
+                                  context.read<SignInCubit>().passwordEdited(),
+                              onSubmitted: (_) => _submit(),
+                              decoration: InputDecoration(
+                                labelText: l10n.passwordLabel,
+                                errorText: state.passwordError?.message(l10n),
+                                suffixIcon: IconButton(
+                                  tooltip: _obscurePassword
+                                      ? l10n.showPassword
+                                      : l10n.hidePassword,
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                  onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          if (state.failure case final failure?) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            InlineMessage(
-                              message: failure.message(l10n),
-                              tone: InlineMessageTone.error,
+                            if (state.failure case final failure?) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              InlineMessage(
+                                message: failure.message(l10n),
+                                tone: InlineMessageTone.error,
+                              ),
+                            ],
+                            const SizedBox(height: AppSpacing.xl),
+                            FilledButton(
+                              onPressed: state.isLocked ? null : _submit,
+                              child: state.isSubmitting
+                                  ? SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onPrimary,
+                                        semanticsLabel: l10n.loadingAdmin,
+                                      ),
+                                    )
+                                  : Text(l10n.signInButton),
                             ),
+                            if (capabilities.allowsPreview) ...[
+                              const SizedBox(height: AppSpacing.lg),
+                              _OrDivider(label: l10n.signInDivider),
+                              const SizedBox(height: AppSpacing.lg),
+                              OutlinedButton(
+                                onPressed: () => context
+                                    .read<AdminSessionCubit>()
+                                    .startPreview(),
+                                child: Text(l10n.continueInPreview),
+                              ),
+                            ],
                           ],
-                          const SizedBox(height: AppSpacing.xl),
-                          FilledButton(
-                            onPressed: state.isLocked ? null : _submit,
-                            child: state.isSubmitting
-                                ? SizedBox.square(
-                                    dimension: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onPrimary,
-                                      semanticsLabel: l10n.loadingAdmin,
-                                    ),
-                                  )
-                                : Text(l10n.signInButton),
-                          ),
-                          if (capabilities.allowsPreview) ...[
-                            const SizedBox(height: AppSpacing.lg),
-                            _OrDivider(label: l10n.signInDivider),
-                            const SizedBox(height: AppSpacing.lg),
-                            OutlinedButton(
-                              onPressed: () => context
-                                  .read<AdminSessionCubit>()
-                                  .startPreview(),
-                              child: Text(l10n.continueInPreview),
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

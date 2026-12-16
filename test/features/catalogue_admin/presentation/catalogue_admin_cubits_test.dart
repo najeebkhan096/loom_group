@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loom_group/core/errors/failures.dart';
 import 'package:loom_group/core/utils/result.dart';
 import 'package:loom_group/features/catalogue_admin/domain/entities/catalogue_summary.dart';
+import 'package:loom_group/features/catalogue_admin/domain/entities/draft_image.dart';
 import 'package:loom_group/features/catalogue_admin/domain/entities/product_draft.dart';
 import 'package:loom_group/features/catalogue_admin/domain/usecases/delete_product.dart';
 import 'package:loom_group/features/catalogue_admin/domain/usecases/get_catalogue_summary.dart';
@@ -17,6 +18,7 @@ import 'package:loom_group/features/products/domain/usecases/get_product_by_id.d
 import 'package:loom_group/features/products/domain/usecases/get_product_categories.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fake_admin_backend.dart';
 import '../../../helpers/product_fixtures.dart';
 
 class _MockGetCatalogueSummary extends Mock implements GetCatalogueSummary {}
@@ -78,12 +80,13 @@ void main() {
   group('DeleteProductCubit', () {
     late _MockDeleteProduct deleteProduct;
 
+    setUpAll(() => registerFallbackValue(product));
     setUp(() => deleteProduct = _MockDeleteProduct());
 
     blocTest<DeleteProductCubit, DeleteProductState>(
       'reports success',
       setUp: () => when(
-        () => deleteProduct(7),
+        () => deleteProduct(product),
       ).thenAnswer((_) async => const Success<void>(null)),
       build: () => DeleteProductCubit(deleteProduct: deleteProduct),
       act: (cubit) => cubit.delete(product),
@@ -95,7 +98,7 @@ void main() {
 
     blocTest<DeleteProductCubit, DeleteProductState>(
       'reports failure',
-      setUp: () => when(() => deleteProduct(7)).thenAnswer(
+      setUp: () => when(() => deleteProduct(product)).thenAnswer(
         (_) async => const FailureResult(BackendUnavailableFailure()),
       ),
       build: () => DeleteProductCubit(deleteProduct: deleteProduct),
@@ -119,8 +122,8 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       },
       verify: (_) {
-        verify(() => deleteProduct(7)).called(1);
-        verifyNever(() => deleteProduct(8));
+        verify(() => deleteProduct(product)).called(1);
+        verifyNever(() => deleteProduct(buildProduct(id: 8)));
       },
     );
   });
@@ -132,12 +135,15 @@ void main() {
     const categories = ['Bags', 'Watches'];
     final editDraft = ProductDraft.fromProduct(product);
 
+    late FakePhotoLibrary photos;
+
     setUpAll(() => registerFallbackValue(const ProductDraft()));
 
     setUp(() {
       getProductById = _MockGetProductById();
       getCategories = _MockGetProductCategories();
       saveProduct = _MockSaveProduct();
+      photos = FakePhotoLibrary();
       when(
         () => getCategories(),
       ).thenAnswer((_) async => const Success(categories));
@@ -148,6 +154,7 @@ void main() {
       getProductById: getProductById,
       getProductCategories: getCategories,
       saveProduct: saveProduct,
+      photoLibrary: photos,
     );
 
     test('parses prices as typed', () {
@@ -252,8 +259,7 @@ void main() {
           ..titleChanged('Steel Chronograph II')
           ..priceChanged('259.50')
           ..categoryChanged('Watches')
-          ..descriptionChanged('New text')
-          ..imageChanged('https://x.io/a.png');
+          ..descriptionChanged('New text');
       },
       verify: (cubit) {
         expect(
@@ -263,7 +269,7 @@ void main() {
             category: 'Watches',
             price: 259.5,
             description: 'New text',
-            image: 'https://x.io/a.png',
+            images: [StoredImage('https://example.com/bag.png')],
           ),
         );
         expect(cubit.state.isDirty, isTrue);
@@ -285,16 +291,14 @@ void main() {
           ProductField.category,
           ProductField.price,
         });
-        verifyNever(
-          () => saveProduct(any(), productId: any(named: 'productId')),
-        );
+        verifyNever(() => saveProduct(any(), original: any(named: 'original')));
       },
     );
 
     blocTest<ProductFormCubit, ProductFormState>(
       'saving an edit sends the draft with the product id',
       setUp: () => when(
-        () => saveProduct(any(), productId: any(named: 'productId')),
+        () => saveProduct(any(), original: any(named: 'original')),
       ).thenAnswer((_) async => Success(product)),
       build: build,
       act: (cubit) async {
@@ -306,7 +310,10 @@ void main() {
         expect(cubit.state.status, ProductFormStatus.saved);
         expect(cubit.state.savedProduct, product);
         verify(
-          () => saveProduct(editDraft.copyWith(title: 'Renamed'), productId: 7),
+          () => saveProduct(
+            editDraft.copyWith(title: 'Renamed'),
+            original: product,
+          ),
         ).called(1);
       },
     );
@@ -315,7 +322,7 @@ void main() {
       'a failed save returns to editing with the reason',
       setUp: () =>
           when(
-            () => saveProduct(any(), productId: any(named: 'productId')),
+            () => saveProduct(any(), original: any(named: 'original')),
           ).thenAnswer(
             (_) async => const FailureResult(BackendUnavailableFailure()),
           ),
@@ -351,7 +358,7 @@ void main() {
       'ignores edits and submits while saving',
       setUp: () =>
           when(
-            () => saveProduct(any(), productId: any(named: 'productId')),
+            () => saveProduct(any(), original: any(named: 'original')),
           ).thenAnswer((_) async {
             await Future<void>.delayed(const Duration(milliseconds: 10));
             return Success<Product>(product);
@@ -367,9 +374,78 @@ void main() {
       verify: (cubit) {
         expect(cubit.state.draft.title, 'Steel Chronograph');
         verify(
-          () => saveProduct(any(), productId: any(named: 'productId')),
+          () => saveProduct(any(), original: any(named: 'original')),
         ).called(1);
       },
+    );
+
+    blocTest<ProductFormCubit, ProductFormState>(
+      'adds picked photos after the current ones, within the limit',
+      setUp: () =>
+          photos.next = Success([pickedPhoto('a.jpg'), pickedPhoto('b.jpg')]),
+      build: build,
+      act: (cubit) async {
+        await cubit.load(productId: 7);
+        await cubit.addPhotos();
+      },
+      verify: (cubit) {
+        expect(photos.requestedLimits, [ProductDraft.maxImages - 1]);
+        expect(cubit.state.draft.images, [
+          const StoredImage('https://example.com/bag.png'),
+          pickedPhoto('a.jpg'),
+          pickedPhoto('b.jpg'),
+        ]);
+        expect(cubit.state.isPickingPhotos, isFalse);
+        expect(cubit.state.isDirty, isTrue);
+      },
+    );
+
+    blocTest<ProductFormCubit, ProductFormState>(
+      'does not open the picker when the product is full',
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        photos.next = Success([
+          for (var i = 0; i < ProductDraft.maxImages; i++) pickedPhoto('$i'),
+        ]);
+        await cubit.addPhotos();
+        await cubit.addPhotos();
+      },
+      verify: (_) => expect(photos.requestedLimits, [ProductDraft.maxImages]),
+    );
+
+    blocTest<ProductFormCubit, ProductFormState>(
+      'reports a picker failure',
+      setUp: () => photos.next = const FailureResult(UnexpectedFailure()),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.addPhotos();
+      },
+      verify: (cubit) {
+        expect(cubit.state.failure, const UnexpectedFailure());
+        expect(cubit.state.draft.images, isEmpty);
+      },
+    );
+
+    blocTest<ProductFormCubit, ProductFormState>(
+      'reorders, makes a cover and removes photos',
+      setUp: () =>
+          photos.next = Success([pickedPhoto('a.jpg'), pickedPhoto('b.jpg')]),
+      build: build,
+      act: (cubit) async {
+        await cubit.load(productId: 7);
+        await cubit.addPhotos();
+        cubit
+          ..makeCover(pickedPhoto('b.jpg'))
+          ..movePhoto(1, 2)
+          ..movePhoto(0, 9)
+          ..removePhoto(const StoredImage('https://example.com/bag.png'));
+      },
+      verify: (cubit) => expect(cubit.state.draft.images, [
+        pickedPhoto('b.jpg'),
+        pickedPhoto('a.jpg'),
+      ]),
     );
   });
 }

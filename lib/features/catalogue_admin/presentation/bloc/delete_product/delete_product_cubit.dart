@@ -22,7 +22,7 @@ class DeleteProductCubit extends Cubit<DeleteProductState> {
   Future<void> delete(Product product) async {
     if (state is DeleteProductInProgress) return;
     emit(DeleteProductInProgress(product));
-    final result = await _deleteProduct(product.id);
+    final result = await _deleteProduct(product);
     if (isClosed) return;
     emit(switch (result) {
       Success() => DeleteProductSucceeded(product),

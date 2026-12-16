@@ -10,12 +10,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/state_view.dart';
-import '../../../products/presentation/widgets/product_image.dart';
 import '../../../products/presentation/widgets/rating_view.dart';
 import '../../domain/entities/product_draft.dart';
 import '../bloc/product_form/product_form_cubit.dart';
 import '../widgets/admin_layout.dart';
 import '../widgets/product_draft_messages.dart';
+import '../widgets/product_photos_editor.dart';
 
 /// Route entry for creating a product, or editing one.
 ///
@@ -73,7 +73,6 @@ class _ProductFormViewState extends State<ProductFormView> {
   final _category = TextEditingController();
   final _price = TextEditingController();
   final _description = TextEditingController();
-  final _image = TextEditingController();
 
   late final ProductFormCubit _cubit = context.read<ProductFormCubit>();
 
@@ -89,13 +88,7 @@ class _ProductFormViewState extends State<ProductFormView> {
   @override
   void dispose() {
     widget.unsavedChangesGuard?.detach(_hasUnsavedChanges);
-    for (final controller in [
-      _title,
-      _category,
-      _price,
-      _description,
-      _image,
-    ]) {
+    for (final controller in [_title, _category, _price, _description]) {
       controller.dispose();
     }
     super.dispose();
@@ -117,7 +110,6 @@ class _ProductFormViewState extends State<ProductFormView> {
       final price => price.toStringAsFixed(2),
     };
     _description.text = draft.description;
-    _image.text = draft.image;
   }
 
   void _pickCategory(String category) {
@@ -273,46 +265,20 @@ class _ProductFormViewState extends State<ProductFormView> {
       ),
     );
 
-    final imageError = state.errors[ProductField.image];
-    final previewUrl = imageError == null ? state.draft.image.trim() : '';
     final image = AdminCard(
       title: l10n.imageSection,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _image,
-            enabled: !locked,
-            keyboardType: TextInputType.url,
-            autocorrect: false,
-            onChanged: _cubit.imageChanged,
-            decoration: InputDecoration(
-              labelText: l10n.fieldImageUrl,
-              hintText: l10n.fieldImageUrlHint,
-              helperText: l10n.optionalField,
-              errorText: errorFor(ProductField.image),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AspectRatio(
-            aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: AppRadius.mdAll,
-              child: ProductImage(
-                imageUrl: previewUrl,
-                semanticLabel: state.draft.title.trim().isEmpty
-                    ? null
-                    : state.draft.title.trim(),
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                placeholderIconSize: 40,
-              ),
-            ),
-          ),
-          if (previewUrl.isEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(l10n.imagePreviewEmpty, style: _labelStyle(context)),
-          ],
-        ],
+      child: ProductPhotosEditor(
+        images: state.draft.images,
+        enabled: !locked,
+        isPicking: state.isPickingPhotos,
+        onAdd: _cubit.addPhotos,
+        onRemove: _cubit.removePhoto,
+        onMove: _cubit.movePhoto,
+        onMakeCover: _cubit.makeCover,
+        errorText: state.errors[ProductField.images]?.message(context),
+        semanticTitle: state.draft.title.trim().isEmpty
+            ? null
+            : state.draft.title.trim(),
       ),
     );
 
@@ -372,7 +338,9 @@ class _ProductFormViewState extends State<ProductFormView> {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: AppColors.onInk,
-                        semanticsLabel: l10n.loadingProduct,
+                        semanticsLabel: state.draft.hasPendingUploads
+                            ? l10n.uploadingPhotos
+                            : l10n.loadingProduct,
                       ),
                     )
                   : Text(state.isEditing ? l10n.saveChanges : l10n.saveProduct),

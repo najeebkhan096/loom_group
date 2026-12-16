@@ -4,17 +4,20 @@ import '../errors/failures.dart';
 
 /// Translates a Firebase error into a domain [Failure].
 ///
-/// The codes are shared by Firestore and Firebase Auth. Anything not listed
-/// is unexpected, and its details are kept for logs only.
+/// The codes are shared by Firestore, Firebase Auth and Storage. Anything
+/// not listed is unexpected, and its details are kept for logs only.
 Failure failureFromFirebase(FirebaseException error) => switch (error.code) {
   'unavailable' ||
   'deadline-exceeded' ||
-  'network-request-failed' => DataLoadFailure(_describe(error)),
+  'network-request-failed' ||
+  'retry-limit-exceeded' => DataLoadFailure(_describe(error)),
   'permission-denied' ||
   'unauthenticated' ||
+  'unauthorized' ||
   'user-disabled' => PermissionDeniedFailure(_describe(error)),
   'too-many-requests' ||
-  'resource-exhausted' => TooManyAttemptsFailure(_describe(error)),
+  'resource-exhausted' ||
+  'quota-exceeded' => TooManyAttemptsFailure(_describe(error)),
   'invalid-credential' ||
   'wrong-password' ||
   'user-not-found' ||

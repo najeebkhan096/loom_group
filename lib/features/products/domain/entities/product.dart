@@ -16,7 +16,7 @@ class Product extends Equatable {
     required this.description,
     required this.price,
     required this.category,
-    required this.image,
+    required this.images,
     required this.rating,
     required this.reviewCount,
   });
@@ -27,8 +27,9 @@ class Product extends Equatable {
   final double price;
   final String category;
 
-  /// Image location (URL). Empty when the product has no image.
-  final String image;
+  /// Photo URLs in display order; the first is the cover. Empty when the
+  /// product has no photos.
+  final List<String> images;
 
   /// Average rating on a 0–5 scale. `0` when the product has no reviews.
   final double rating;
@@ -38,7 +39,10 @@ class Product extends Equatable {
 
   bool get hasDescription => description.isNotEmpty;
 
-  bool get hasImage => image.isNotEmpty;
+  /// The cover photo URL, or `''` when the product has none.
+  String get image => images.isEmpty ? '' : images.first;
+
+  bool get hasImage => images.isNotEmpty;
 
   /// A rating is only meaningful when at least one review backs it.
   bool get hasReviews => reviewCount > 0;
@@ -50,7 +54,7 @@ class Product extends Equatable {
     description,
     price,
     category,
-    image,
+    images,
     rating,
     reviewCount,
   ];

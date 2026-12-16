@@ -1,9 +1,10 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../products/domain/entities/product.dart';
+import 'draft_image.dart';
 
 /// The editable fields of a product.
-enum ProductField { title, category, price, description, image }
+enum ProductField { title, category, price, description, images }
 
 /// A broken rule, and the field it belongs to.
 enum ProductDraftError {
@@ -14,7 +15,9 @@ enum ProductDraftError {
   priceInvalid(ProductField.price),
   priceTooHigh(ProductField.price),
   descriptionTooLong(ProductField.description),
-  imageUrlInvalid(ProductField.image);
+  tooManyImages(ProductField.images),
+  imageTooLarge(ProductField.images),
+  imageTypeUnsupported(ProductField.images);
 
   const ProductDraftError(this.field);
 
@@ -32,7 +35,7 @@ class ProductDraft extends Equatable {
     this.category = '',
     this.price,
     this.description = '',
-    this.image = '',
+    this.images = const [],
   });
 
   /// A draft holding [product]'s current values, for editing.
@@ -41,13 +44,16 @@ class ProductDraft extends Equatable {
     category: product.category,
     price: product.price,
     description: product.description,
-    image: product.image,
+    images: [for (final url in product.images) StoredImage(url)],
   );
 
   static const int maxTitleLength = 80;
   static const int maxCategoryLength = 40;
   static const int maxDescriptionLength = 2000;
   static const double maxPrice = 100000;
+
+  /// Most photos per product. Mirrors the security rules.
+  static const int maxImages = 8;
 
   final String title;
   final String category;
@@ -58,12 +64,29 @@ class ProductDraft extends Equatable {
   /// Optional: the store shows "No description available" without one.
   final String description;
 
-  /// Optional image URL: the store shows a placeholder without one.
-  final String image;
+  /// Optional photos in display order; the first is the cover. The store
+  /// shows a placeholder without any.
+  final List<DraftImage> images;
+
+  /// URLs of the photos already stored, in order.
+  List<String> get imageUrls => [
+    for (final image in images)
+      if (image is StoredImage) image.url,
+  ];
+
+  /// Photos still to be uploaded, in order.
+  List<PickedImage> get pendingUploads =>
+      images.whereType<PickedImage>().toList();
+
+  bool get hasPendingUploads => images.any((image) => image is PickedImage);
+
+  /// Room left for more photos.
+  int get remainingImageSlots =>
+      images.length >= maxImages ? 0 : maxImages - images.length;
 
   /// The draft as it will be saved: text trimmed, runs of spaces in the
   /// category collapsed (so "Smart  Watches" can't become a second
-  /// category), and the price rounded to cents.
+  /// category), the price rounded to cents and repeated photos dropped.
   ProductDraft normalized() => ProductDraft(
     title: title.trim(),
     category: category.trim().replaceAll(RegExp(r'\s+'), ' '),
@@ -73,7 +96,7 @@ class ProductDraft extends Equatable {
       _ => price,
     },
     description: description.trim(),
-    image: image.trim(),
+    images: List.unmodifiable(images.toSet()),
   );
 
   /// The first broken rule of each field, checked on the normalized draft.
@@ -81,6 +104,7 @@ class ProductDraft extends Equatable {
   Map<ProductField, ProductDraftError> validate() {
     final draft = normalized();
     final price = draft.price;
+    final problems = draft.pendingUploads.map((image) => image.problem);
     final errors = <ProductDraftError>[
       if (draft.title.isEmpty)
         ProductDraftError.titleRequired
@@ -96,35 +120,32 @@ class ProductDraft extends Equatable {
         ProductDraftError.priceTooHigh,
       if (draft.description.length > maxDescriptionLength)
         ProductDraftError.descriptionTooLong,
-      if (draft.image.isNotEmpty && !_isWebUrl(draft.image))
-        ProductDraftError.imageUrlInvalid,
+      if (draft.images.length > maxImages)
+        ProductDraftError.tooManyImages
+      else if (problems.contains(PickedImageProblem.unsupportedType))
+        ProductDraftError.imageTypeUnsupported
+      else if (problems.contains(PickedImageProblem.tooLarge))
+        ProductDraftError.imageTooLarge,
     ];
     return {for (final error in errors) error.field: error};
   }
 
   bool get isValid => validate().isEmpty;
 
-  static bool _isWebUrl(String value) {
-    final uri = Uri.tryParse(value);
-    return uri != null &&
-        (uri.scheme == 'https' || uri.scheme == 'http') &&
-        uri.host.isNotEmpty;
-  }
-
   ProductDraft copyWith({
     String? title,
     String? category,
     double? Function()? price,
     String? description,
-    String? image,
+    List<DraftImage>? images,
   }) => ProductDraft(
     title: title ?? this.title,
     category: category ?? this.category,
     price: price != null ? price() : this.price,
     description: description ?? this.description,
-    image: image ?? this.image,
+    images: images ?? this.images,
   );
 
   @override
-  List<Object?> get props => [title, category, price, description, image];
+  List<Object?> get props => [title, category, price, description, images];
 }

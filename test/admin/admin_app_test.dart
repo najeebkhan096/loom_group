@@ -3,11 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loom_group/admin/admin_app.dart';
 import 'package:loom_group/admin/routing/admin_routes.dart';
 import 'package:loom_group/core/config/backend_capabilities.dart';
+import 'package:loom_group/core/utils/result.dart';
 import 'package:loom_group/features/admin_auth/presentation/pages/sign_in_page.dart';
+import 'package:loom_group/features/catalogue_admin/domain/entities/draft_image.dart';
 import 'package:loom_group/features/catalogue_admin/domain/entities/product_draft.dart';
 import 'package:loom_group/features/catalogue_admin/presentation/pages/admin_products_page.dart';
 import 'package:loom_group/features/catalogue_admin/presentation/pages/dashboard_page.dart';
 import 'package:loom_group/features/catalogue_admin/presentation/pages/product_form_page.dart';
+import 'package:loom_group/features/catalogue_admin/presentation/widgets/product_draft_messages.dart';
 
 import '../helpers/admin_test_dependencies.dart';
 import '../helpers/fake_admin_backend.dart';
@@ -223,13 +226,11 @@ void main() {
 
       await tester.enterText(field(testL10n.fieldTitle), ' ');
       await tester.enterText(field(testL10n.fieldPrice), '1.999');
-      await tester.enterText(field(testL10n.fieldImageUrl), 'not a url');
       await tapText(tester, testL10n.saveChanges);
 
       expect(find.text(testL10n.formHasErrors), findsOneWidget);
       expect(find.text(testL10n.titleRequired), findsOneWidget);
       expect(find.text(testL10n.priceInvalid), findsOneWidget);
-      expect(find.text(testL10n.imageUrlInvalid), findsOneWidget);
 
       // Fixing a field clears its error straight away.
       await tester.enterText(field(testL10n.fieldTitle), 'Gold Watch');
@@ -334,13 +335,19 @@ void main() {
 
   group('Phase 2 behaviour, with a backend', () {
     late FakeProductAdminRepository catalogue;
+    late FakeProductImageStore imageStore;
+    late FakePhotoLibrary photos;
 
     setUp(() {
       catalogue = FakeProductAdminRepository();
+      imageStore = FakeProductImageStore();
+      photos = FakePhotoLibrary();
       setUpAdminDependencies(
         capabilities: BackendCapabilities.full,
         authRepository: FakeAdminAuthRepository(),
         productAdminRepository: catalogue,
+        imageStore: imageStore,
+        photoLibrary: photos,
       );
     });
 
@@ -386,6 +393,43 @@ void main() {
       ]);
       expect(find.text(testL10n.productCreated('Canvas Tote')), findsOneWidget);
       expect(find.byType(AdminProductsView), findsOneWidget);
+    });
+
+    testWidgets('picked photos are checked, uploaded and saved in order', (
+      tester,
+    ) async {
+      await pumpAdmin(tester, location: AdminRoutes.newProduct);
+      await signIn(tester);
+      await tester.enterText(field(testL10n.fieldTitle), 'Canvas Tote');
+      await tester.enterText(field(testL10n.fieldCategory), 'Bags');
+      await tester.enterText(field(testL10n.fieldPrice), '45');
+
+      final front = pickedPhoto('front.jpg');
+      final huge = pickedPhoto('huge.jpg', size: PickedImage.maxBytes + 1);
+      photos.next = Success([front, huge]);
+      await tapText(tester, testL10n.addPhotos);
+
+      expect(find.text(testL10n.coverPhoto), findsOneWidget);
+      expect(find.text(testL10n.photoProblemTooLarge), findsOneWidget);
+      expect(
+        find.text(testL10n.photoCount(2, ProductDraft.maxImages)),
+        findsOneWidget,
+      );
+
+      await tapText(tester, testL10n.saveProduct);
+      expect(find.text(testL10n.imageTooLarge(maxPhotoSize)), findsOneWidget);
+      expect(imageStore.uploaded, isEmpty);
+
+      await tester.tap(find.byTooltip(testL10n.photoPosition(2, 2)));
+      await tester.pumpAndSettle();
+      await tapText(tester, testL10n.removePhoto);
+      await tapText(tester, testL10n.saveProduct);
+
+      expect(imageStore.uploaded, [front]);
+      expect(catalogue.created.single.images, [
+        StoredImage(FakeProductImageStore.urlOf(front)),
+      ]);
+      expect(find.text(testL10n.productCreated('Canvas Tote')), findsOneWidget);
     });
 
     testWidgets('editing a product saves it under its id', (tester) async {

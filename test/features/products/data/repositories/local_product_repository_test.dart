@@ -8,6 +8,8 @@ import 'package:loom_group/features/products/data/datasources/product_local_data
 import 'package:loom_group/features/products/data/models/product_model.dart';
 import 'package:loom_group/features/products/data/repositories/local_product_repository.dart';
 import 'package:loom_group/features/products/domain/entities/product.dart';
+import 'package:loom_group/features/products/domain/entities/product_filter.dart';
+import 'package:loom_group/features/products/domain/entities/product_page.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockDataSource extends Mock implements ProductLocalDataSource {}
@@ -18,7 +20,7 @@ ProductModel _model(int id, {String category = 'Bags'}) => ProductModel(
   description: 'Description $id',
   price: 10.0 * id,
   category: category,
-  image: 'https://example.com/$id.webp',
+  images: ['https://example.com/$id.webp'],
   rating: 4.5,
   reviewCount: id,
 );
@@ -202,5 +204,56 @@ void main() {
         );
       },
     );
+  });
+
+  group('getProductPage', () {
+    Future<ProductPage> page(ProductPageRequest request) async =>
+        ((await repository.getProductPage(request)) as Success<ProductPage>)
+            .value;
+
+    test('slices the filtered catalogue with a cursor', () async {
+      stubProducts([
+        for (var id = 1; id <= 5; id++)
+          _model(id, category: id.isEven ? 'Watches' : 'Bags'),
+      ]);
+      const filter = ProductFilter(category: 'Bags');
+
+      final first = await page(
+        const ProductPageRequest(filter: filter, pageSize: 2),
+      );
+      expect(first.products.map((p) => p.id), [1, 3]);
+      expect(first.totalCount, 3);
+      expect(first.nextCursor, 3);
+
+      final last = await page(
+        ProductPageRequest(
+          filter: filter,
+          after: first.nextCursor,
+          pageSize: 2,
+        ),
+      );
+      expect(last.products.map((p) => p.id), [5]);
+      expect(last.hasMore, isFalse);
+      expect(last.totalCount, isNull);
+    });
+
+    test('continues after a product that has since gone', () async {
+      stubProducts([_model(1), _model(2), _model(4)]);
+
+      final result = await page(
+        const ProductPageRequest(after: 3, pageSize: 5),
+      );
+
+      expect(result.products.map((p) => p.id), [4]);
+    });
+
+    test('the first page reloads the source; later pages do not', () async {
+      stubProducts([_model(1), _model(2), _model(3)]);
+
+      await page(const ProductPageRequest(pageSize: 1));
+      await page(const ProductPageRequest(after: 1, pageSize: 1));
+
+      verify(() => dataSource.getProducts()).called(1);
+    });
   });
 }

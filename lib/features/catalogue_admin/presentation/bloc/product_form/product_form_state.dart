@@ -13,6 +13,7 @@ enum ProductFormStatus {
   /// The product being edited could not be loaded.
   loadFailure,
 
+  /// Uploading new photos, then saving the product.
   saving,
 
   /// Saved. The page shows a confirmation and leaves.
@@ -31,6 +32,7 @@ class ProductFormState extends Equatable {
     this.showErrors = false,
     this.failure,
     this.savedProduct,
+    this.isPickingPhotos = false,
   });
 
   /// The product being edited, or `null` when creating one.
@@ -58,6 +60,9 @@ class ProductFormState extends Equatable {
 
   final Product? savedProduct;
 
+  /// The device's photo picker is open.
+  final bool isPickingPhotos;
+
   bool get isEditing => productId != null;
 
   bool get isDirty => draft != initial;
@@ -75,6 +80,7 @@ class ProductFormState extends Equatable {
     bool? showErrors,
     Failure? Function()? failure,
     Product? savedProduct,
+    bool? isPickingPhotos,
   }) => ProductFormState(
     productId: productId,
     status: status ?? this.status,
@@ -85,6 +91,7 @@ class ProductFormState extends Equatable {
     showErrors: showErrors ?? this.showErrors,
     failure: failure != null ? failure() : this.failure,
     savedProduct: savedProduct ?? this.savedProduct,
+    isPickingPhotos: isPickingPhotos ?? this.isPickingPhotos,
   );
 
   @override
@@ -98,5 +105,6 @@ class ProductFormState extends Equatable {
     showErrors,
     failure,
     savedProduct,
+    isPickingPhotos,
   ];
 }

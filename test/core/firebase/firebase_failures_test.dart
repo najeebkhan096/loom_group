@@ -12,16 +12,19 @@ void main() {
     expect(map('unavailable'), isA<DataLoadFailure>());
     expect(map('deadline-exceeded'), isA<DataLoadFailure>());
     expect(map('network-request-failed'), isA<DataLoadFailure>());
+    expect(map('retry-limit-exceeded'), isA<DataLoadFailure>());
   });
 
   test('refusals are permission failures', () {
     expect(map('permission-denied'), isA<PermissionDeniedFailure>());
     expect(map('unauthenticated'), isA<PermissionDeniedFailure>());
+    expect(map('unauthorized'), isA<PermissionDeniedFailure>());
   });
 
   test('throttling is reported as too many attempts', () {
     expect(map('too-many-requests'), isA<TooManyAttemptsFailure>());
     expect(map('resource-exhausted'), isA<TooManyAttemptsFailure>());
+    expect(map('quota-exceeded'), isA<TooManyAttemptsFailure>());
   });
 
   test('every way of getting credentials wrong looks the same', () {

@@ -16,7 +16,7 @@ import '../../domain/entities/product.dart';
 ///   "description": "…",
 ///   "price": 289.0,
 ///   "category": "Watches",
-///   "image": "https://…",
+///   "images": ["https://…", "https://…"],
 ///   "rating": { "rate": 4.8, "count": 312 }
 /// }
 /// ```
@@ -27,7 +27,9 @@ import '../../domain/entities/product.dart';
 ///   [DataParsingException] and the data source skips that record.
 /// * Every other field is optional and falls back to a safe default. Numbers
 ///   given as strings are accepted, ratings are clamped to 0–5, and an image
-///   that is not an absolute http(s) URL is treated as missing.
+///   that is not an absolute http(s) URL is dropped.
+/// * Photos are read from `images`, a list whose first entry is the cover.
+///   Older records with a single `image` URL are read as a one-photo list.
 /// * `rating` may also be a plain number, with the count in `reviewCount`.
 class ProductModel extends Equatable {
   const ProductModel({
@@ -36,7 +38,7 @@ class ProductModel extends Equatable {
     required this.description,
     required this.price,
     required this.category,
-    required this.image,
+    required this.images,
     required this.rating,
     required this.reviewCount,
   });
@@ -69,7 +71,7 @@ class ProductModel extends Equatable {
       description: JsonReader.readString(json['description']),
       price: price,
       category: JsonReader.readString(json['category']),
-      image: JsonReader.readHttpUrl(json['image']),
+      images: _readImages(json),
       rating: (rate ?? 0).clamp(0, Product.maxRating).toDouble(),
       reviewCount: count == null || count < 0 ? 0 : count,
     );
@@ -82,7 +84,7 @@ class ProductModel extends Equatable {
     description: product.description,
     price: product.price,
     category: product.category,
-    image: product.image,
+    images: product.images,
     rating: product.rating,
     reviewCount: product.reviewCount,
   );
@@ -92,9 +94,22 @@ class ProductModel extends Equatable {
   final String description;
   final double price;
   final String category;
-  final String image;
+  final List<String> images;
   final double rating;
   final int reviewCount;
+
+  /// Most photos a product keeps. Mirrors the limit in the security rules.
+  static const int maxImages = 8;
+
+  static List<String> _readImages(Map<String, Object?> json) {
+    final raw = json['images'];
+    final urls = raw is List
+        ? raw.map(JsonReader.readHttpUrl)
+        : [JsonReader.readHttpUrl(json['image'])];
+    return List.unmodifiable(
+      urls.where((url) => url.isNotEmpty).toSet().take(maxImages),
+    );
+  }
 
   /// Supports both `{"rating": {"rate": 4.5, "count": 10}}` and the flat
   /// `{"rating": 4.5, "reviewCount": 10}` shape.
@@ -113,14 +128,15 @@ class ProductModel extends Equatable {
   }
 
   /// The flat shape stored in backends such as Firestore. [fromJson] reads
-  /// it back.
+  /// it back. `image` repeats the cover, for clients that predate `images`.
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
     'description': description,
     'price': price,
     'category': category,
-    'image': image,
+    'images': images,
+    'image': images.isEmpty ? '' : images.first,
     'rating': rating,
     'reviewCount': reviewCount,
   };
@@ -131,7 +147,7 @@ class ProductModel extends Equatable {
     description: description,
     price: price,
     category: category,
-    image: image,
+    images: images,
     rating: rating,
     reviewCount: reviewCount,
   );
@@ -143,7 +159,7 @@ class ProductModel extends Equatable {
     description,
     price,
     category,
-    image,
+    images,
     rating,
     reviewCount,
   ];

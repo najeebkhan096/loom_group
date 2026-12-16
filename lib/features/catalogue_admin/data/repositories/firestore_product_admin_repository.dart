@@ -7,6 +7,7 @@ import '../../../../core/firebase/loom_firebase.dart';
 import '../../../../core/utils/json_reader.dart';
 import '../../../../core/utils/result.dart';
 import '../../../products/data/models/product_model.dart';
+import '../../../products/data/models/product_search_index.dart';
 import '../../../products/domain/entities/product.dart';
 import '../../domain/entities/product_draft.dart';
 import '../../domain/repositories/product_admin_repository.dart';
@@ -18,6 +19,10 @@ import '../../domain/repositories/product_admin_repository.dart';
 /// no auto-increment, so the next id is kept in `meta/catalogue` and taken
 /// in the same transaction that creates the product: two admins saving at
 /// once can never get the same id.
+///
+/// Each write also adjusts the per-category product counts in
+/// `meta/storefront`, in the same transaction, so the shopper app can list
+/// categories by reading one document.
 ///
 /// Who may write is decided by the security rules (`firestore.rules`), not
 /// by this class: a refused write arrives as a `PermissionDeniedFailure`.
@@ -33,6 +38,42 @@ class FirestoreProductAdminRepository implements ProductAdminRepository {
       .collection(FirestorePaths.meta)
       .doc(FirestorePaths.catalogueMeta);
 
+  DocumentReference<Map<String, dynamic>> get _storefront => _firestore
+      .collection(FirestorePaths.meta)
+      .doc(FirestorePaths.storefrontMeta);
+
+  /// The category counts, read inside [transaction]. Firestore requires
+  /// every read of a transaction to come before its first write.
+  Future<Map<String, int>> _readCategoryCounts(Transaction transaction) async {
+    final data = (await transaction.get(_storefront)).data();
+    final counts = JsonReader.readObject(
+      data?[FirestorePaths.categoryCountsField],
+    );
+    return {
+      for (final MapEntry(:key, :value) in (counts ?? const {}).entries)
+        key: JsonReader.readInt(value) ?? 0,
+    };
+  }
+
+  /// Writes [counts] with [changes] (category to difference) applied.
+  void _countCategories(
+    Transaction transaction,
+    Map<String, int> counts,
+    Map<String, int> changes,
+  ) {
+    final updated = {
+      for (final MapEntry(:key, :value) in changes.entries)
+        if (key.isNotEmpty && value != 0)
+          key: ((counts[key] ?? 0) + value).clamp(0, 1 << 31),
+    };
+    if (updated.isEmpty) return;
+    // The whole map is written, so it is right however deeply the backend
+    // merges. Empty categories stay at 0, which readers skip.
+    transaction.set(_storefront, {
+      FirestorePaths.categoryCountsField: {...counts, ...updated},
+    }, SetOptions(merge: true));
+  }
+
   @override
   Future<Result<Product>> createProduct(ProductDraft draft) => _guard(() async {
     // Only needed when the counter is missing, for example in a store
@@ -40,56 +81,74 @@ class FirestoreProductAdminRepository implements ProductAdminRepository {
     final fallbackId = await _firstFreeIdIfNoCounter();
     return _firestore.runTransaction((transaction) async {
       final counter = await transaction.get(_counter);
+      final counts = await _readCategoryCounts(transaction);
       final id = _readNextId(counter.data()) ?? fallbackId ?? _firstProductId;
       final product = _fromDraft(id, draft);
       transaction
-        ..set(_products.doc('$id'), {
-          ...ProductModel.fromEntity(product).toJson(),
-          'createdAt': FieldValue.serverTimestamp(),
-          'updatedAt': FieldValue.serverTimestamp(),
-        })
+        ..set(_products.doc('$id'), _newDocument(product))
         ..set(_counter, {
           FirestorePaths.nextProductIdField: id + 1,
         }, SetOptions(merge: true));
+      _countCategories(transaction, counts, {product.category: 1});
       return product;
     });
   });
 
   @override
-  Future<Result<Product>> updateProduct(int id, ProductDraft draft) =>
-      _guard(() async {
-        final document = _products.doc('$id');
-        // Returns null for a missing product rather than throwing: errors
-        // thrown inside a transaction may come back wrapped by the platform.
-        final updated = await _firestore.runTransaction<Product?>((
-          transaction,
-        ) async {
-          final data = (await transaction.get(document)).data();
-          if (data == null) return null;
-          final current = ProductModel.fromJson({...data, 'id': id});
-          final product = _fromDraft(
-            id,
-            draft,
-            rating: current.rating,
-            reviewCount: current.reviewCount,
-          );
-          // Only the editable fields: reviews belong to customers.
-          transaction.update(document, {
-            'title': product.title,
-            'description': product.description,
-            'price': product.price,
-            'category': product.category,
-            'image': product.image,
-            'updatedAt': FieldValue.serverTimestamp(),
-          });
-          return product;
+  Future<Result<Product>> updateProduct(int id, ProductDraft draft) => _guard(
+    () async {
+      final document = _products.doc('$id');
+      // Returns null for a missing product rather than throwing: errors
+      // thrown inside a transaction may come back wrapped by the platform.
+      final updated = await _firestore.runTransaction<Product?>((
+        transaction,
+      ) async {
+        final data = (await transaction.get(document)).data();
+        if (data == null) return null;
+        final counts = await _readCategoryCounts(transaction);
+        final current = ProductModel.fromJson({...data, 'id': id});
+        final product = _fromDraft(
+          id,
+          draft,
+          rating: current.rating,
+          reviewCount: current.reviewCount,
+        );
+        // Only the editable fields: reviews belong to customers.
+        transaction.update(document, {
+          'title': product.title,
+          'description': product.description,
+          'price': product.price,
+          'category': product.category,
+          'images': product.images,
+          'image': product.image,
+          ProductSearchIndex.field: ProductSearchIndex.termsFor(product.title),
+          'updatedAt': FieldValue.serverTimestamp(),
         });
-        return updated ?? (throw _NotFound(id));
+        if (current.category != product.category) {
+          _countCategories(transaction, counts, {
+            current.category: -1,
+            product.category: 1,
+          });
+        }
+        return product;
       });
+      return updated ?? (throw _NotFound(id));
+    },
+  );
 
   @override
-  Future<Result<void>> deleteProduct(int id) =>
-      _guard(() => _products.doc('$id').delete());
+  Future<Result<void>> deleteProduct(int id) => _guard(
+    () => _firestore.runTransaction((transaction) async {
+      final document = _products.doc('$id');
+      final data = (await transaction.get(document)).data();
+      if (data == null) return;
+      final counts = await _readCategoryCounts(transaction);
+      transaction.delete(document);
+      _countCategories(transaction, counts, {
+        JsonReader.readString(data['category']): -1,
+      });
+    }),
+  );
 
   @override
   Future<Result<int>> importProducts(List<Product> products) =>
@@ -100,24 +159,37 @@ class FirestoreProductAdminRepository implements ProductAdminRepository {
             .reduce((a, b) => a > b ? a : b);
         return _firestore.runTransaction((transaction) async {
           final counter = await transaction.get(_counter);
+          final counts = await _readCategoryCounts(transaction);
           final nextId = _readNextId(counter.data()) ?? _firstProductId;
           for (final product in products) {
-            transaction.set(_products.doc('${product.id}'), {
-              ...ProductModel.fromEntity(product).toJson(),
-              'createdAt': FieldValue.serverTimestamp(),
-              'updatedAt': FieldValue.serverTimestamp(),
-            });
+            transaction.set(
+              _products.doc('${product.id}'),
+              _newDocument(product),
+            );
           }
           transaction.set(_counter, {
             FirestorePaths.nextProductIdField: highestId >= nextId
                 ? highestId + 1
                 : nextId,
           }, SetOptions(merge: true));
+          final added = <String, int>{};
+          for (final product in products) {
+            added[product.category] = (added[product.category] ?? 0) + 1;
+          }
+          _countCategories(transaction, counts, added);
           return products.length;
         });
       });
 
   static const int _firstProductId = 1;
+
+  /// A new product document: the product, its search terms and timestamps.
+  static Map<String, Object?> _newDocument(Product product) => {
+    ...ProductModel.fromEntity(product).toJson(),
+    ProductSearchIndex.field: ProductSearchIndex.termsFor(product.title),
+    'createdAt': FieldValue.serverTimestamp(),
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
 
   static int? _readNextId(Map<String, dynamic>? data) {
     final value = JsonReader.readInt(data?[FirestorePaths.nextProductIdField]);
@@ -143,7 +215,7 @@ class FirestoreProductAdminRepository implements ProductAdminRepository {
     description: draft.description,
     price: draft.price ?? 0,
     category: draft.category,
-    image: draft.image,
+    images: List.unmodifiable(draft.imageUrls),
     rating: rating,
     reviewCount: reviewCount,
   );

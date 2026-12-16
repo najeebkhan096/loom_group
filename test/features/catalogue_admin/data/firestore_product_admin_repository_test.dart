@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loom_group/core/errors/failures.dart';
 import 'package:loom_group/core/utils/result.dart';
 import 'package:loom_group/features/catalogue_admin/data/repositories/firestore_product_admin_repository.dart';
+import 'package:loom_group/features/catalogue_admin/domain/entities/draft_image.dart';
 import 'package:loom_group/features/catalogue_admin/domain/entities/product_draft.dart';
 import 'package:loom_group/features/products/data/repositories/firestore_product_repository.dart';
 import 'package:loom_group/features/products/domain/entities/product.dart';
@@ -13,7 +14,7 @@ const draft = ProductDraft(
   category: 'Bags',
   price: 49.5,
   description: 'Sturdy.',
-  image: 'https://example.com/tote.png',
+  images: [StoredImage('https://example.com/tote.png')],
 );
 
 Product sample(int id, {double rating = 4, int reviewCount = 9}) => Product(
@@ -22,7 +23,7 @@ Product sample(int id, {double rating = 4, int reviewCount = 9}) => Product(
   description: '',
   price: 20,
   category: 'Bags',
-  image: '',
+  images: const [],
   rating: rating,
   reviewCount: reviewCount,
 );
@@ -164,5 +165,46 @@ void main() {
       expect((result as Success<int>).value, 0);
       expect(await nextId(), isNull);
     });
+  });
+
+  group('category counts', () {
+    Future<Map<String, dynamic>?> counts() async =>
+        (await firestore.collection('meta').doc('storefront').get())
+                .data()?['categoryCounts']
+            as Map<String, dynamic>?;
+
+    test('follow creates, category changes and deletes', () async {
+      await repository.createProduct(draft);
+      await repository.createProduct(draft);
+      expect(await counts(), {'Bags': 2});
+
+      await repository.updateProduct(1, draft.copyWith(category: 'Totes'));
+      expect(await counts(), {'Bags': 1, 'Totes': 1});
+
+      await repository.deleteProduct(2);
+      expect(await counts(), {'Bags': 0, 'Totes': 1});
+    });
+
+    test('count imported products', () async {
+      await repository.importProducts([sample(1), sample(2)]);
+
+      expect(await counts(), {'Bags': 2});
+    });
+
+    test('deleting a missing product changes nothing', () async {
+      final result = await repository.deleteProduct(42);
+
+      expect(result.isSuccess, isTrue);
+      expect(await counts(), isNull);
+    });
+  });
+
+  test('stores search terms and the photo list', () async {
+    await repository.createProduct(draft);
+
+    final stored = (await productDoc(1).get()).data()!;
+    expect(stored['images'], ['https://example.com/tote.png']);
+    expect(stored['image'], 'https://example.com/tote.png');
+    expect(stored['searchTerms'], containsAll(['canvas', 'tote', 'anv']));
   });
 }

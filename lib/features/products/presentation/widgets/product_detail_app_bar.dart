@@ -6,9 +6,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/product.dart';
 import 'product_card.dart';
-import 'product_image.dart';
+import 'product_gallery.dart';
 
-/// Collapsing app bar of the details screen: a large product image and a
+/// Collapsing app bar of the details screen: the product's photos and a
 /// rounded sheet edge that the content scrolls up into.
 ///
 /// The back button is not part of it: the app bar clips its toolbar, which
@@ -50,16 +50,15 @@ class ProductDetailAppBar extends StatelessWidget {
       flexibleSpace: FlexibleSpaceBar(
         background: product == null
             ? const ColoredBox(color: AppColors.surfaceMuted)
-            : ProductImage(
-                imageUrl: product.image,
+            : ProductGallery(
+                product: product,
                 heroTag: productImageHeroTag(product.id),
-                semanticLabel: product.title,
-                placeholderIconSize: 48,
+                indicatorBottom: _sheetEdgeHeight + AppSpacing.sm,
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.xxl,
                   topInset + kToolbarHeight,
                   AppSpacing.xxl,
-                  _sheetEdgeHeight + AppSpacing.md,
+                  _sheetEdgeHeight + AppSpacing.xl,
                 ),
               ),
       ),

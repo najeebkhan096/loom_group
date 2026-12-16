@@ -3,6 +3,7 @@ import 'package:loom_group/core/errors/failures.dart';
 import 'package:loom_group/core/utils/result.dart';
 import 'package:loom_group/features/catalogue_admin/data/repositories/unconnected_product_admin_repository.dart';
 import 'package:loom_group/features/catalogue_admin/domain/entities/catalogue_summary.dart';
+import 'package:loom_group/features/catalogue_admin/domain/entities/draft_image.dart';
 import 'package:loom_group/features/catalogue_admin/domain/entities/product_draft.dart';
 import 'package:loom_group/features/catalogue_admin/domain/repositories/product_admin_repository.dart';
 import 'package:loom_group/features/catalogue_admin/domain/usecases/delete_product.dart';
@@ -12,6 +13,7 @@ import 'package:loom_group/features/products/domain/entities/product.dart';
 import 'package:loom_group/features/products/domain/repositories/product_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fake_admin_backend.dart';
 import '../../../helpers/product_fixtures.dart';
 
 class _MockProductAdminRepository extends Mock
@@ -109,53 +111,136 @@ void main() {
   });
 
   group('SaveProduct', () {
-    late _MockProductAdminRepository repository;
-    final saved = buildProduct(id: 21);
+    late FakeProductAdminRepository repository;
+    late FakeProductImageStore images;
 
     setUp(() {
-      repository = _MockProductAdminRepository();
-      when(
-        () => repository.createProduct(any()),
-      ).thenAnswer((_) async => Success(saved));
-      when(
-        () => repository.updateProduct(any(), any()),
-      ).thenAnswer((_) async => Success(saved));
+      repository = FakeProductAdminRepository();
+      images = FakeProductImageStore();
     });
+
+    SaveProduct save() => SaveProduct(repository, images);
 
     test('creates a new product from the normalized draft', () async {
-      final result = await SaveProduct(repository)(
-        _draft.copyWith(title: '  Watch  '),
-      );
+      final result = await save()(_draft.copyWith(title: '  Watch  '));
 
-      expect(result, Success(saved));
-      verify(() => repository.createProduct(_draft)).called(1);
+      expect((result as Success<Product>).value.title, 'Watch');
+      expect(repository.created, [_draft]);
     });
 
-    test('updates when given a product id', () async {
-      await SaveProduct(repository)(_draft, productId: 7);
+    test('updates the original product', () async {
+      await save()(_draft, original: buildProduct(id: 7, images: const []));
 
-      verify(() => repository.updateProduct(7, _draft)).called(1);
-      verifyNever(() => repository.createProduct(any()));
+      expect(repository.updated, [(7, _draft)]);
+      expect(repository.created, isEmpty);
     });
 
     test('never sends an invalid draft to the repository', () async {
-      final result = await SaveProduct(repository)(const ProductDraft());
+      final result = await save()(const ProductDraft());
 
       expect(
         (result as FailureResult<Product>).failure,
         isA<InvalidInputFailure>(),
       );
-      verifyNever(() => repository.createProduct(any()));
+      expect(repository.created, isEmpty);
+      expect(images.uploaded, isEmpty);
+    });
+
+    test('uploads picked photos and saves their URLs in order', () async {
+      final front = pickedPhoto('front.jpg');
+      final back = pickedPhoto('back.jpg');
+
+      final result = await save()(
+        _draft.copyWith(
+          images: [front, const StoredImage('https://x.io/old.png'), back],
+        ),
+      );
+
+      expect(images.uploaded, unorderedEquals([front, back]));
+      expect((result as Success<Product>).value.images, [
+        FakeProductImageStore.urlOf(front),
+        'https://x.io/old.png',
+        FakeProductImageStore.urlOf(back),
+      ]);
+      expect(repository.created.single.hasPendingUploads, isFalse);
+    });
+
+    test(
+      'a failed upload saves nothing and removes the other uploads',
+      () async {
+        images = FakeProductImageStore(failingFiles: {'bad.jpg'});
+        final good = pickedPhoto('good.jpg');
+
+        final result = await save()(
+          _draft.copyWith(images: [good, pickedPhoto('bad.jpg')]),
+        );
+
+        expect(result, isA<FailureResult<Product>>());
+        expect(repository.created, isEmpty);
+        expect(images.deleted, [FakeProductImageStore.urlOf(good)]);
+      },
+    );
+
+    test('a failed save removes the photos it uploaded', () async {
+      final repository = _MockProductAdminRepository();
+      when(
+        () => repository.createProduct(any()),
+      ).thenAnswer((_) async => const FailureResult(PermissionDeniedFailure()));
+      final photo = pickedPhoto('a.jpg');
+
+      final result = await SaveProduct(repository, images)(
+        _draft.copyWith(images: [photo]),
+      );
+
+      expect(result, const FailureResult<Product>(PermissionDeniedFailure()));
+      expect(images.deleted, [FakeProductImageStore.urlOf(photo)]);
+    });
+
+    test('an update deletes only the photos the admin removed', () async {
+      final original = buildProduct(
+        id: 7,
+        images: const ['https://x.io/keep.png', 'https://x.io/drop.png'],
+      );
+
+      await save()(
+        _draft.copyWith(images: const [StoredImage('https://x.io/keep.png')]),
+        original: original,
+      );
+
+      expect(images.deleted, ['https://x.io/drop.png']);
     });
   });
 
-  test('DeleteProduct delegates to the repository', () async {
-    final repository = _MockProductAdminRepository();
-    when(
-      () => repository.deleteProduct(3),
-    ).thenAnswer((_) async => const Success<void>(null));
+  group('DeleteProduct', () {
+    test('deletes the product, then its photos', () async {
+      final repository = FakeProductAdminRepository();
+      final images = FakeProductImageStore();
+      final product = buildProduct(
+        id: 3,
+        images: const ['https://x.io/1.png', 'https://x.io/2.png'],
+      );
 
-    expect((await DeleteProduct(repository)(3)).isSuccess, isTrue);
+      final result = await DeleteProduct(repository, images)(product);
+
+      expect(result.isSuccess, isTrue);
+      expect(repository.deleted, [3]);
+      expect(images.deleted, product.images);
+    });
+
+    test('keeps the photos when the product could not be deleted', () async {
+      final repository = _MockProductAdminRepository();
+      when(
+        () => repository.deleteProduct(3),
+      ).thenAnswer((_) async => const FailureResult(PermissionDeniedFailure()));
+      final images = FakeProductImageStore();
+
+      final result = await DeleteProduct(repository, images)(
+        buildProduct(id: 3),
+      );
+
+      expect(result.isSuccess, isFalse);
+      expect(images.deleted, isEmpty);
+    });
   });
 
   group('UnconnectedProductAdminRepository', () {

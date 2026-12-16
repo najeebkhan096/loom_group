@@ -24,8 +24,18 @@ service cloud.firestore {
     }
 
     function productFields() {
-      return ['id', 'title', 'description', 'price', 'category', 'image',
-              'rating', 'reviewCount', 'createdAt', 'updatedAt'];
+      return ['id', 'title', 'description', 'price', 'category', 'images',
+              'image', 'searchTerms', 'rating', 'reviewCount', 'createdAt',
+              'updatedAt'];
+    }
+
+    // Photo URLs, in order. `image` repeats the cover for older clients.
+    function hasValidImages(data) {
+      return data.images is list && data.images.size() <= 8
+        && data.image is string && data.image.size() <= 2048
+        && ((data.images.size() == 0 && data.image == '')
+            || (data.images.size() > 0 && data.image == data.images[0]
+                && data.image.matches('https?://.+')));
     }
 
     function isValidProduct(productId, data) {
@@ -36,8 +46,8 @@ service cloud.firestore {
         && data.description is string && data.description.size() <= 2000
         && data.price is number && data.price >= 0 && data.price <= 100000
         && data.category is string && data.category.size() > 0 && data.category.size() <= 40
-        && data.image is string && data.image.size() <= 2048
-        && (data.image == '' || data.image.matches('https?://.+'))
+        && hasValidImages(data)
+        && data.searchTerms is list && data.searchTerms.size() <= 1500
         && data.rating is number && data.rating >= 0 && data.rating <= 5
         && data.reviewCount is int && data.reviewCount >= 0
         && data.createdAt is timestamp && data.updatedAt is timestamp;
@@ -54,7 +64,8 @@ service cloud.firestore {
       allow update: if isAdmin()
         && isValidProduct(productId, request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['title', 'description', 'price', 'category', 'image', 'updatedAt'])
+             .hasOnly(['title', 'description', 'price', 'category', 'images',
+                       'image', 'searchTerms', 'updatedAt'])
         && request.resource.data.updatedAt == request.time;
 
       allow delete: if isAdmin();

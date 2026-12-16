@@ -26,7 +26,7 @@ void main() {
           description: 'A 40 mm gold-tone chronograph.',
           price: 289,
           category: 'Watches',
-          image: 'https://cdn.example.com/watch.webp',
+          images: ['https://cdn.example.com/watch.webp'],
           rating: 4.8,
           reviewCount: 312,
         ),
@@ -67,7 +67,7 @@ void main() {
 
       expect(model.description, isEmpty);
       expect(model.category, isEmpty);
-      expect(model.image, isEmpty);
+      expect(model.images, isEmpty);
       expect(model.rating, 0);
       expect(model.reviewCount, 0);
     });
@@ -100,10 +100,60 @@ void main() {
 
     test('treats an unusable image value as missing', () {
       expect(
-        ProductModel.fromJson({...validJson(), 'image': 'images/a.png'}).image,
+        ProductModel.fromJson({...validJson(), 'image': 'images/a.png'}).images,
         isEmpty,
       );
-      expect(ProductModel.fromJson({...validJson(), 'image': 42}).image, '');
+      expect(
+        ProductModel.fromJson({...validJson(), 'image': 42}).images,
+        isEmpty,
+      );
+    });
+
+    test('reads a photo list, dropping unusable and repeated URLs', () {
+      final model = ProductModel.fromJson({
+        ...validJson(),
+        'images': const [
+          'https://cdn.example.com/front.webp',
+          'not a url',
+          42,
+          'https://cdn.example.com/back.webp',
+          'https://cdn.example.com/front.webp',
+        ],
+      });
+
+      expect(model.images, [
+        'https://cdn.example.com/front.webp',
+        'https://cdn.example.com/back.webp',
+      ]);
+    });
+
+    test('prefers the photo list over the single image of older records', () {
+      final model = ProductModel.fromJson({
+        ...validJson(),
+        'images': const <String>[],
+      });
+
+      expect(model.images, isEmpty);
+    });
+
+    test('keeps at most ${ProductModel.maxImages} photos', () {
+      final model = ProductModel.fromJson({
+        ...validJson(),
+        'images': [for (var i = 0; i < 12; i++) 'https://x.io/$i.png'],
+      });
+
+      expect(model.images, hasLength(ProductModel.maxImages));
+    });
+
+    test('writes the photo list with the cover repeated as image', () {
+      final json = ProductModel.fromJson({
+        ...validJson(),
+        'images': const ['https://x.io/1.png', 'https://x.io/2.png'],
+      }).toJson();
+
+      expect(json['images'], ['https://x.io/1.png', 'https://x.io/2.png']);
+      expect(json['image'], 'https://x.io/1.png');
+      expect(ProductModel.fromJson(json).images, hasLength(2));
     });
 
     group('rejects records that cannot be sold', () {
@@ -141,7 +191,7 @@ void main() {
           description: 'A 40 mm gold-tone chronograph.',
           price: 289,
           category: 'Watches',
-          image: 'https://cdn.example.com/watch.webp',
+          images: ['https://cdn.example.com/watch.webp'],
           rating: 4.8,
           reviewCount: 312,
         ),

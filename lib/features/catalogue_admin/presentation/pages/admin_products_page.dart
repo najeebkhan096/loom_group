@@ -11,6 +11,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_search_bar.dart';
+import '../../../../core/widgets/load_more_footer.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../../products/domain/entities/product.dart';
 import '../../../products/presentation/bloc/product_list/product_list_bloc.dart';
@@ -23,9 +24,10 @@ import '../widgets/admin_layout.dart';
 
 /// Route entry for the admin product list.
 ///
-/// It reuses the shopper app's [ProductListBloc]: searching and filtering
-/// the catalogue follow the same rules for admins and shoppers, so they are
-/// implemented, and tested, once.
+/// It reuses the shopper app's [ProductListBloc]: searching, filtering and
+/// paging the catalogue follow the same rules for admins and shoppers, so
+/// they are implemented, and tested, once. Admins load further pages with a
+/// button under the table.
 class AdminProductsPage extends StatelessWidget {
   const AdminProductsPage({
     required this.capabilities,
@@ -259,17 +261,31 @@ class _AdminProductsViewState extends State<AdminProductsView> {
               onEdit: widget.onEditProduct,
               onDelete: _confirmDelete,
             );
-            return LayoutBuilder(
-              builder: (context, constraints) =>
-                  constraints.maxWidth >= AdminProductsView.tableBreakpoint
-                  ? _ProductTable(
-                      products: state.visibleProducts,
-                      actions: actions,
-                    )
-                  : _ProductList(
-                      products: state.visibleProducts,
-                      actions: actions,
-                    ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) =>
+                      constraints.maxWidth >= AdminProductsView.tableBreakpoint
+                      ? _ProductTable(
+                          products: state.products,
+                          actions: actions,
+                        )
+                      : _ProductList(
+                          products: state.products,
+                          actions: actions,
+                        ),
+                ),
+                LoadMoreFooter(
+                  isLoading: state.isLoadingMore,
+                  hasMore: state.hasMore,
+                  failed: state.loadMoreFailure != null,
+                  showEndMarker: false,
+                  onLoadMore: () => context.read<ProductListBloc>().add(
+                    const LoadMoreProducts(),
+                  ),
+                ),
+              ],
             );
           },
         );
@@ -316,10 +332,15 @@ class _Toolbar extends StatelessWidget {
         if (state.status == ProductListStatus.success)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: Text(
-              l10n.productCount(state.visibleProducts.length),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text(switch ((state.hasMore, state.totalCount)) {
+              (true, final int total) => l10n.shownOfTotal(
+                state.products.length,
+                total,
+              ),
+              _ => l10n.productCount(
+                state.displayCount ?? state.products.length,
+              ),
+            }, style: Theme.of(context).textTheme.bodySmall),
           ),
       ],
     );

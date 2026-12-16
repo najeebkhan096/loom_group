@@ -9,9 +9,9 @@ import 'package:loom_group/core/utils/result.dart';
 import 'package:loom_group/features/products/data/datasources/product_local_data_source.dart';
 import 'package:loom_group/features/products/data/repositories/local_product_repository.dart';
 import 'package:loom_group/features/products/domain/repositories/product_repository.dart';
-import 'package:loom_group/features/products/domain/usecases/filter_products.dart';
 import 'package:loom_group/features/products/domain/usecases/get_product_by_id.dart';
 import 'package:loom_group/features/products/domain/usecases/get_product_categories.dart';
+import 'package:loom_group/features/products/domain/usecases/get_product_page.dart';
 import 'package:loom_group/features/products/domain/usecases/get_products.dart';
 import 'package:loom_group/features/products/presentation/bloc/product_detail/product_detail_cubit.dart';
 import 'package:loom_group/features/products/presentation/bloc/product_list/product_list_bloc.dart';
@@ -41,7 +41,7 @@ void main() {
     expect(getIt<GetProducts>(), isA<GetProducts>());
     expect(getIt<GetProductById>(), isA<GetProductById>());
     expect(getIt<GetProductCategories>(), isA<GetProductCategories>());
-    expect(getIt<FilterProducts>(), isA<FilterProducts>());
+    expect(getIt<GetProductPage>(), isA<GetProductPage>());
   });
 
   test('the repository is a singleton shared by all consumers', () {

@@ -35,12 +35,13 @@ final _bag = buildProduct(
 ProductListState _loaded({
   ProductFilter filter = ProductFilter.none,
   List<Product>? visible,
+  int? nextCursor,
 }) => ProductListState(
   status: ProductListStatus.success,
-  allProducts: [_watch, _bag],
-  visibleProducts: visible ?? [_watch, _bag],
+  products: visible ?? [_watch, _bag],
   categories: const ['Bags', 'Watches'],
   filter: filter,
+  nextCursor: nextCursor,
 );
 
 void main() {
@@ -270,5 +271,50 @@ void main() {
     );
     expect(find.widgetWithText(SnackBarAction, 'Try again'), findsOneWidget);
     expect(find.byType(ProductCard), findsNWidgets(2));
+  });
+
+  group('paging', () {
+    testWidgets('a page that does not fill the screen asks for the next', (
+      tester,
+    ) async {
+      whenListen(
+        bloc,
+        Stream.value(_loaded(nextCursor: 2)),
+        initialState: const ProductListState(status: ProductListStatus.loading),
+      );
+      await tester.pumpApp(
+        BlocProvider<ProductListBloc>.value(
+          value: bloc,
+          child: ProductListView(onProductSelected: selected.add),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(addedEvents(), contains(const LoadMoreProducts()));
+    });
+
+    testWidgets('shows a spinner while the next page loads', (tester) async {
+      await pumpView(
+        tester,
+        _loaded(nextCursor: 2).copyWith(isLoadingMore: true),
+      );
+
+      expect(find.bySemanticsLabel('Loading more products'), findsOneWidget);
+    });
+
+    testWidgets('a failed page offers a retry', (tester) async {
+      await pumpView(
+        tester,
+        _loaded(
+          nextCursor: 2,
+        ).copyWith(loadMoreFailure: () => const DataLoadFailure()),
+      );
+      await tester.ensureVisible(find.text('Try again'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Try again'));
+
+      expect(addedEvents(), contains(const LoadMoreProducts()));
+    });
   });
 }

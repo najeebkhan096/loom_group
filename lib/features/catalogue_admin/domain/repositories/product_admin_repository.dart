@@ -11,7 +11,8 @@ import '../entities/product_draft.dart';
 /// * Phase 1: `UnconnectedProductAdminRepository` (no backend to write to).
 /// * Phase 2: `FirestoreProductAdminRepository` or `ApiProductAdminRepository`.
 ///
-/// Drafts arrive validated and normalized. Implementations never throw.
+/// Drafts arrive validated and normalized, with every photo already
+/// uploaded (only `StoredImage`s). Implementations never throw.
 abstract interface class ProductAdminRepository {
   /// Saves a new product. The backend assigns its id; it starts without
   /// reviews.

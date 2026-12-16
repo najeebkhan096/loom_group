@@ -17,6 +17,15 @@ extension FailureMessage on Failure {
     TooManyAttemptsFailure() => l10n.errorTooManyAttempts,
     EmailInUseFailure() => l10n.errorEmailInUse,
     InvalidInputFailure() => l10n.errorInvalidInput,
+    PaymentDeclinedFailure(:final reason) => switch (reason) {
+      PaymentDeclineReason.declined => l10n.paymentDeclined,
+      PaymentDeclineReason.insufficientFunds => l10n.paymentInsufficientFunds,
+      PaymentDeclineReason.expiredCard => l10n.paymentExpiredCard,
+      PaymentDeclineReason.incorrectCvc => l10n.paymentIncorrectCvc,
+      PaymentDeclineReason.processingError => l10n.paymentProcessingError,
+    },
+    OrderNotFoundFailure() => l10n.orderNotFound,
+    ConflictFailure() => l10n.errorConflict,
     UnexpectedFailure() => l10n.errorUnexpected,
   };
 }

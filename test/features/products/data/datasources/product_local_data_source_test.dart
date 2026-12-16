@@ -147,7 +147,12 @@ void main() {
         final products = await load().getProducts();
 
         expect(products.map((p) => p.id).toSet(), hasLength(products.length));
-        expect(products.every((p) => p.image.startsWith('https://')), isTrue);
+        expect(
+          products.every(
+            (p) => p.images.isNotEmpty && p.images.first.startsWith('https://'),
+          ),
+          isTrue,
+        );
         expect(products.every((p) => p.category.isNotEmpty), isTrue);
       },
     );

@@ -6,9 +6,9 @@ import 'data/datasources/product_local_data_source.dart';
 import 'data/repositories/firestore_product_repository.dart';
 import 'data/repositories/local_product_repository.dart';
 import 'domain/repositories/product_repository.dart';
-import 'domain/usecases/filter_products.dart';
 import 'domain/usecases/get_product_by_id.dart';
 import 'domain/usecases/get_product_categories.dart';
+import 'domain/usecases/get_product_page.dart';
 import 'domain/usecases/get_products.dart';
 import 'presentation/bloc/product_detail/product_detail_cubit.dart';
 import 'presentation/bloc/product_list/product_list_bloc.dart';
@@ -60,14 +60,13 @@ void registerProductsDependencies(
     ..registerLazySingleton(() => GetProducts(getIt()))
     ..registerLazySingleton(() => GetProductById(getIt()))
     ..registerLazySingleton(() => GetProductCategories(getIt()))
-    ..registerLazySingleton(() => const FilterProducts())
+    ..registerLazySingleton(() => GetProductPage(getIt()))
     // Presentation: factories, so every screen gets a fresh instance that
     // its BlocProvider owns and closes.
     ..registerFactory(
       () => ProductListBloc(
-        getProducts: getIt(),
+        getProductPage: getIt(),
         getProductCategories: getIt(),
-        filterProducts: getIt(),
       ),
     )
     ..registerFactory(() => ProductDetailCubit(getProductById: getIt()));

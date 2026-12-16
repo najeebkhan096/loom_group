@@ -29,8 +29,16 @@ abstract final class FirestorePaths {
   /// Created by the store owner in the Firebase console; never by clients.
   static const String admins = 'admins';
 
+  /// One document per order, with a generated id.
+  static const String orders = 'orders';
+
   /// Catalogue bookkeeping, such as the next product id.
   static const String meta = 'meta';
   static const String catalogueMeta = 'catalogue';
   static const String nextProductIdField = 'nextProductId';
+
+  /// Public storefront facts: how many products each category has, so the
+  /// category filter loads without reading every product.
+  static const String storefrontMeta = 'storefront';
+  static const String categoryCountsField = 'categoryCounts';
 }
