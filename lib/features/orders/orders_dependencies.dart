@@ -40,6 +40,7 @@ void registerOrdersDependencies(GetIt getIt, {required AppConfig config}) {
     ..registerLazySingleton(() => PlaceOrder(getIt(), getIt()))
     ..registerLazySingleton(() => GetMyOrders(getIt()))
     ..registerLazySingleton(() => GetMyOrder(getIt()))
+    ..registerLazySingleton(() => WatchMyOrder(getIt()))
     // One cart cubit for the app's lifetime, owned and closed by LoomApp.
     ..registerFactory(() => CartCubit(repository: getIt()));
 }

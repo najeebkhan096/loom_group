@@ -1,39 +1,12 @@
 import 'package:equatable/equatable.dart';
 
 import 'cart.dart';
+import 'order_status.dart';
 import 'order_totals.dart';
 import 'payment_card.dart';
 import 'shipping_address.dart';
 
-/// Where an order is in its life. Orders are only created once paid.
-enum OrderStatus {
-  paid,
-  processing,
-  shipped,
-  delivered,
-  cancelled;
-
-  /// The statuses an admin may move an order to from this one. Delivered
-  /// and cancelled orders are final.
-  List<OrderStatus> get nextStatuses => switch (this) {
-    paid => const [processing, cancelled],
-    processing => const [shipped, cancelled],
-    shipped => const [delivered],
-    delivered || cancelled => const [],
-  };
-
-  bool canMoveTo(OrderStatus next) => nextStatuses.contains(next);
-
-  bool get isFinal => nextStatuses.isEmpty;
-
-  /// Reads a stored status, or `null` for an unknown one.
-  static OrderStatus? parse(Object? value) {
-    for (final status in values) {
-      if (status.name == value) return status;
-    }
-    return null;
-  }
-}
+export 'order_status.dart';
 
 /// A product as it was bought: its price is fixed at the time of the order.
 class OrderLine extends Equatable {
@@ -123,7 +96,7 @@ class NewOrder extends Equatable {
 
 /// A placed order.
 class Order extends Equatable {
-  const Order({
+  Order({
     required this.id,
     required this.customerId,
     required this.customerEmail,
@@ -134,7 +107,10 @@ class Order extends Equatable {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
-  });
+    Map<OrderStatus, DateTime>? statusTimes,
+  }) : statusTimes = Map.unmodifiable(
+         statusTimes ?? {OrderStatus.placed: createdAt},
+       );
 
   factory Order.placed(String id, NewOrder order, DateTime at) => Order(
     id: id,
@@ -144,9 +120,10 @@ class Order extends Equatable {
     totals: order.totals,
     shippingAddress: order.shippingAddress,
     payment: order.payment,
-    status: OrderStatus.paid,
+    status: OrderStatus.placed,
     createdAt: at,
     updatedAt: at,
+    statusTimes: {OrderStatus.placed: at},
   );
 
   final String id;
@@ -160,12 +137,20 @@ class Order extends Equatable {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// When the order reached each status it has been in: its tracking
+  /// history.
+  final Map<OrderStatus, DateTime> statusTimes;
+
   /// The short reference shoppers quote: "LG-1A2B3C4D".
   String get number =>
       'LG-${id.length > 8 ? id.substring(0, 8) : id}'.toUpperCase();
 
   int get itemCount => lines.fold(0, (sum, line) => sum + line.quantity);
 
+  /// When the order reached [status], or `null` if it hasn't.
+  DateTime? reachedAt(OrderStatus status) => statusTimes[status];
+
+  /// The order after moving to [status] at [at].
   Order withStatus(OrderStatus status, DateTime at) => Order(
     id: id,
     customerId: customerId,
@@ -177,6 +162,7 @@ class Order extends Equatable {
     status: status,
     createdAt: createdAt,
     updatedAt: at,
+    statusTimes: {...statusTimes, status: at},
   );
 
   @override
@@ -191,5 +177,6 @@ class Order extends Equatable {
     status,
     createdAt,
     updatedAt,
+    statusTimes,
   ];
 }

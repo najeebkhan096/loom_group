@@ -4,8 +4,8 @@ import '../../../../core/errors/exceptions.dart';
 import '../../../../core/utils/json_reader.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_totals.dart';
-import '../../domain/entities/payment_card.dart';
 import '../../domain/entities/shipping_address.dart';
+import 'order_codecs.dart';
 
 /// The Firestore shape of an order, in `orders/{orderId}`:
 ///
@@ -20,9 +20,15 @@ import '../../domain/entities/shipping_address.dart';
 ///                       "line2": "", "city": "…", "postalCode": "…",
 ///                       "country": "…"},
 ///   "payment": {"brand": "visa", "last4": "4242", "transactionId": "…"},
-///   "status": "paid", "createdAt": <timestamp>, "updatedAt": <timestamp>
+///   "status": "placed",
+///   "statusTimes": {"placed": <timestamp>, "processing": <timestamp>, …},
+///   "createdAt": <timestamp>, "updatedAt": <timestamp>
 /// }
 /// ```
+///
+/// `statusTimes` records when the order reached each status: its tracking
+/// history. Statuses and card brands are stored with the stable keys of
+/// [OrderStatusCodec] and [CardBrandCodec].
 ///
 /// Amounts are whole cents. `itemCount` and `totalCents` are stored, not
 /// only derived, so lists and the security rules can use them.
@@ -49,19 +55,32 @@ abstract final class OrderModel {
     'currency': currency,
     'shippingAddress': _addressToJson(order.shippingAddress),
     'payment': {
-      'brand': order.payment.brand.name,
+      'brand': CardBrandCodec.encode(order.payment.brand),
       'last4': order.payment.last4,
       'transactionId': order.payment.transactionId,
     },
-    'status': OrderStatus.paid.name,
+    'status': OrderStatusCodec.encode(OrderStatus.placed),
+    'statusTimes': {
+      OrderStatusCodec.encode(OrderStatus.placed): FieldValue.serverTimestamp(),
+    },
     'createdAt': FieldValue.serverTimestamp(),
     'updatedAt': FieldValue.serverTimestamp(),
   };
 
+  /// The fields that move a stored order to [status], stamping when.
+  static Map<String, Object?> statusUpdate(OrderStatus status) {
+    final key = OrderStatusCodec.encode(status);
+    return {
+      'status': key,
+      'statusTimes.$key': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
   /// Reads an order document. Throws a [DataParsingException] when it
   /// can't be an order.
   static Order fromJson(String id, Map<String, Object?> json) {
-    final status = OrderStatus.parse(json['status']);
+    final status = OrderStatusCodec.decode(json['status']);
     final customerId = JsonReader.readString(json['customerId']);
     final rawLines = json['lines'];
     if (status == null || customerId.isEmpty || rawLines is! List) {
@@ -100,10 +119,7 @@ abstract final class OrderModel {
         country: JsonReader.readString(address['country']),
       ),
       payment: PaymentSummary(
-        brand: CardBrand.values.firstWhere(
-          (brand) => brand.name == payment['brand'],
-          orElse: () => CardBrand.unknown,
-        ),
+        brand: CardBrandCodec.decode(payment['brand']),
         last4: JsonReader.readString(payment['last4']),
         transactionId: JsonReader.readString(payment['transactionId']),
       ),
@@ -112,7 +128,25 @@ abstract final class OrderModel {
       updatedAt: json['updatedAt'] == null
           ? createdAt
           : _readTime(json['updatedAt']),
+      statusTimes: _readStatusTimes(json['statusTimes'], createdAt),
     );
+  }
+
+  /// Reads the tracking history. Orders from before it was kept know only
+  /// when they were placed.
+  static Map<OrderStatus, DateTime> _readStatusTimes(
+    Object? value,
+    DateTime createdAt,
+  ) {
+    final times = <OrderStatus, DateTime>{OrderStatus.placed: createdAt};
+    if (JsonReader.readObject(value) case final stored?) {
+      for (final MapEntry(:key, :value) in stored.entries) {
+        if (OrderStatusCodec.decode(key) case final status?) {
+          times[status] = _readTime(value);
+        }
+      }
+    }
+    return times;
   }
 
   static Map<String, Object?> _addressToJson(ShippingAddress address) => {

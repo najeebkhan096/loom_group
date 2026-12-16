@@ -82,12 +82,12 @@ void main() {
       final result = await updateOrderStatus(paid, OrderStatus.cancelled);
 
       expect(result, const FailureResult<Order>(DataLoadFailure()));
-      expect(repository.stored[paid.id]!.status, OrderStatus.paid);
+      expect(repository.stored[paid.id]!.status, OrderStatus.placed);
     });
 
     test('never refunds an order that changed meanwhile', () async {
       repository.stored[paid.id] = paid.withStatus(
-        OrderStatus.shipped,
+        OrderStatus.dispatched,
         testNow,
       );
 

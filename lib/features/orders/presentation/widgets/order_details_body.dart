@@ -63,6 +63,11 @@ class OrderDetailsBody extends StatelessWidget {
         if (header != null) ...[const SizedBox(height: AppSpacing.md), header],
         const SizedBox(height: AppSpacing.md),
         OrderSection(
+          title: l10n.orderProgressSection,
+          child: OrderTimeline(order: order),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        OrderSection(
           title: l10n.itemsSection,
           child: Column(
             children: [

@@ -79,22 +79,64 @@ void main() {
   });
 
   group('OrderStatus', () {
-    test('follows the fulfilment flow', () {
-      expect(OrderStatus.paid.nextStatuses, [
+    test('a successful order goes placed to delivered, in order', () {
+      expect(OrderStatus.journey, [
+        OrderStatus.placed,
         OrderStatus.processing,
-        OrderStatus.cancelled,
+        OrderStatus.dispatched,
+        OrderStatus.outForDelivery,
+        OrderStatus.delivered,
       ]);
-      expect(OrderStatus.processing.canMoveTo(OrderStatus.shipped), isTrue);
-      expect(OrderStatus.shipped.canMoveTo(OrderStatus.cancelled), isFalse);
-      expect(OrderStatus.paid.canMoveTo(OrderStatus.delivered), isFalse);
-      expect(OrderStatus.delivered.isFinal, isTrue);
-      expect(OrderStatus.cancelled.isFinal, isTrue);
+      for (var i = 0; i < OrderStatus.journey.length - 1; i++) {
+        final status = OrderStatus.journey[i];
+        expect(status.canMoveTo(OrderStatus.journey[i + 1]), isTrue);
+        expect(status.step, i);
+      }
     });
 
-    test('parses stored names only', () {
-      expect(OrderStatus.parse('shipped'), OrderStatus.shipped);
-      expect(OrderStatus.parse('lost'), isNull);
-      expect(OrderStatus.parse(null), isNull);
+    test('never moves backwards or skips the warehouse', () {
+      expect(OrderStatus.processing.canMoveTo(OrderStatus.placed), isFalse);
+      expect(OrderStatus.placed.canMoveTo(OrderStatus.dispatched), isFalse);
+      expect(OrderStatus.placed.canMoveTo(OrderStatus.delivered), isFalse);
+    });
+
+    test('a dispatched parcel may be delivered without a delivery scan', () {
+      expect(OrderStatus.dispatched.canMoveTo(OrderStatus.delivered), isTrue);
+    });
+
+    test('can be cancelled only before it is dispatched', () {
+      expect(OrderStatus.placed.isCancellable, isTrue);
+      expect(OrderStatus.processing.isCancellable, isTrue);
+      expect(OrderStatus.dispatched.isCancellable, isFalse);
+      expect(OrderStatus.outForDelivery.isCancellable, isFalse);
+      expect(OrderStatus.cancelled.step, -1);
+    });
+
+    test('delivered and cancelled are final', () {
+      expect(OrderStatus.delivered.isFinal, isTrue);
+      expect(OrderStatus.cancelled.isFinal, isTrue);
+      expect(
+        OrderStatus.values.where((status) => status.isFinal),
+        hasLength(2),
+      );
+    });
+
+    test('an order records when it reached each status', () {
+      final placed = buildOrder();
+      final at = DateTime(2026, 12, 2, 10);
+
+      final dispatched = placed
+          .withStatus(OrderStatus.processing, at)
+          .withStatus(OrderStatus.dispatched, at.add(const Duration(hours: 3)));
+
+      expect(placed.reachedAt(OrderStatus.placed), placed.createdAt);
+      expect(dispatched.reachedAt(OrderStatus.processing), at);
+      expect(
+        dispatched.reachedAt(OrderStatus.dispatched),
+        at.add(const Duration(hours: 3)),
+      );
+      expect(dispatched.reachedAt(OrderStatus.delivered), isNull);
+      expect(dispatched.status, OrderStatus.dispatched);
     });
 
     test('order numbers are short and upper case', () {
@@ -223,7 +265,7 @@ void main() {
       final result = await place();
 
       final order = (result as Success<Order>).value;
-      expect(order.status, OrderStatus.paid);
+      expect(order.status, OrderStatus.placed);
       expect(order.customerId, testCustomer.id);
       expect(order.totals.subtotalCents, 9900);
       expect(order.totals.shippingCents, OrderTotals.flatShippingCents);

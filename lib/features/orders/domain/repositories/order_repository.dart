@@ -21,4 +21,9 @@ abstract interface class OrderRepository {
 
   /// One of the customer's orders, or an `OrderNotFoundFailure`.
   Future<Result<Order>> getCustomerOrder(String customerId, String orderId);
+
+  /// One of the customer's orders, then again each time it changes, for
+  /// example when the store dispatches it. Errors arrive as failures, never
+  /// as stream errors.
+  Stream<Result<Order>> watchCustomerOrder(String customerId, String orderId);
 }

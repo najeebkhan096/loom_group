@@ -13,6 +13,17 @@ class GetMyOrders {
       _repository.getCustomerOrders(customerId, request);
 }
 
+/// One of the signed-in shopper's orders, kept up to date as the store
+/// moves it along: live order tracking.
+class WatchMyOrder {
+  const WatchMyOrder(this._repository);
+
+  final OrderRepository _repository;
+
+  Stream<Result<Order>> call(String customerId, String orderId) =>
+      _repository.watchCustomerOrder(customerId, orderId);
+}
+
 /// One of the signed-in shopper's orders.
 class GetMyOrder {
   const GetMyOrder(this._repository);

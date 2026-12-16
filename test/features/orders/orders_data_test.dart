@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:loom_group/core/errors/failures.dart';
 import 'package:loom_group/core/utils/result.dart';
 import 'package:loom_group/features/order_admin/data/repositories/firestore_order_admin_repository.dart';
+import 'package:loom_group/features/orders/data/models/order_codecs.dart';
 import 'package:loom_group/features/orders/data/models/order_model.dart';
 import 'package:loom_group/features/orders/data/repositories/firestore_order_repository.dart';
 import 'package:loom_group/features/orders/data/repositories/test_payment_gateway.dart';
@@ -49,7 +50,12 @@ Future<void> _seed(
     final json = OrderModel.toJson(_newOrder(customerId: customerId))
       ..['createdAt'] = Timestamp.fromDate(DateTime(2026, 12, 1, 9, i))
       ..['updatedAt'] = Timestamp.fromDate(DateTime(2026, 12, 1, 9, i))
-      ..['status'] = (status?.call(i) ?? OrderStatus.paid).name;
+      ..['status'] = OrderStatusCodec.encode(
+        status?.call(i) ?? OrderStatus.placed,
+      )
+      ..['statusTimes'] = {
+        'placed': Timestamp.fromDate(DateTime(2026, 12, 1, 9, i)),
+      };
     await firestore
         .collection('orders')
         .doc('$prefix${i.toString().padLeft(2, '0')}')
@@ -70,7 +76,8 @@ void main() {
       expect(json['shippingCents'], OrderTotals.flatShippingCents);
       expect(json['totalCents'], 9900 + OrderTotals.flatShippingCents);
       expect(json['itemCount'], 2);
-      expect(json['status'], 'paid');
+      expect(json['status'], 'placed');
+      expect((json['statusTimes']! as Map)['placed'], isA<FieldValue>());
       expect(json['createdAt'], isA<FieldValue>());
       expect(json['payment'], {
         'brand': 'visa',
@@ -119,7 +126,7 @@ void main() {
       final stored = await firestore.collection('orders').doc(order.id).get();
       expect(stored.exists, isTrue);
       expect(stored.data()!['customerId'], 'customer-1');
-      expect(order.status, OrderStatus.paid);
+      expect(order.status, OrderStatus.placed);
     });
 
     test('pages through only the customer\'s orders, newest first', () async {
@@ -154,12 +161,12 @@ void main() {
       await _seed(
         firestore,
         count: 4,
-        status: (i) => i.isEven ? OrderStatus.shipped : OrderStatus.paid,
+        status: (i) => i.isEven ? OrderStatus.dispatched : OrderStatus.placed,
       );
 
       final result = await repository.getCustomerOrders(
         'customer-1',
-        const OrderPageRequest(status: OrderStatus.shipped),
+        const OrderPageRequest(status: OrderStatus.dispatched),
       );
 
       expect((result as Success<OrderPage>).value.orders.map((o) => o.id), [

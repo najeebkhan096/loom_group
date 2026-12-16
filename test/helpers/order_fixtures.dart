@@ -40,7 +40,7 @@ final testNow = DateTime(2026, 12, 16, 10);
 Order buildOrder({
   String id = 'order-1',
   String customerId = 'customer-1',
-  OrderStatus status = OrderStatus.paid,
+  OrderStatus status = OrderStatus.placed,
   DateTime? createdAt,
   int unitPriceCents = 21900,
   int quantity = 1,
@@ -108,6 +108,10 @@ class FakeOrderRepository implements OrderRepository {
     }
     return const FailureResult(OrderNotFoundFailure());
   }
+
+  @override
+  Stream<Result<Order>> watchCustomerOrder(String customerId, String orderId) =>
+      Stream.fromFuture(getCustomerOrder(customerId, orderId));
 }
 
 /// Every order in memory, as an admin sees them.

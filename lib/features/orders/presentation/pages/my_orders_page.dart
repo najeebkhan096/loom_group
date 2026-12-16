@@ -174,9 +174,10 @@ class MyOrderDetailPage extends StatelessWidget {
             )
           : BlocProvider(
               create: (_) {
-                final getMyOrder = sl<GetMyOrder>();
-                return OrderDetailCubit((id) => getMyOrder(customer.id, id))
-                  ..load(orderId, preview: preview);
+                final watchMyOrder = sl<WatchMyOrder>();
+                return OrderDetailCubit.live(
+                  (id) => watchMyOrder(customer.id, id),
+                )..load(orderId, preview: preview);
               },
               child: const _OrderDetailView(),
             ),

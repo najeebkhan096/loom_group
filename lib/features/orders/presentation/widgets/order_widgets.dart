@@ -20,22 +20,63 @@ String formatOrderDate(BuildContext context, DateTime time) => DateFormat.yMMMd(
   Localizations.localeOf(context).toLanguageTag(),
 ).add_jm().format(time.toLocal());
 
+/// How each [OrderStatus] is shown. Every switch is exhaustive, so a new
+/// status doesn't compile until it has a label, colours and an icon.
 extension OrderStatusLabel on OrderStatus {
   String label(AppLocalizations l10n) => switch (this) {
-    OrderStatus.paid => l10n.orderStatusPaid,
+    OrderStatus.placed => l10n.orderStatusPlaced,
     OrderStatus.processing => l10n.orderStatusProcessing,
-    OrderStatus.shipped => l10n.orderStatusShipped,
+    OrderStatus.dispatched => l10n.orderStatusDispatched,
+    OrderStatus.outForDelivery => l10n.orderStatusOutForDelivery,
     OrderStatus.delivered => l10n.orderStatusDelivered,
     OrderStatus.cancelled => l10n.orderStatusCancelled,
   };
 
+  /// What this step means for the shopper, on the tracking timeline.
+  String detail(AppLocalizations l10n, {required String refund}) =>
+      switch (this) {
+        OrderStatus.placed => l10n.orderStepPlacedDetail,
+        OrderStatus.processing => l10n.orderStepProcessingDetail,
+        OrderStatus.dispatched => l10n.orderStepDispatchedDetail,
+        OrderStatus.outForDelivery => l10n.orderStepOutForDeliveryDetail,
+        OrderStatus.delivered => l10n.orderStepDeliveredDetail,
+        OrderStatus.cancelled => l10n.orderStepCancelledDetail(refund),
+      };
+
+  /// The admin's button for moving an order to this status.
+  String action(AppLocalizations l10n) => switch (this) {
+    OrderStatus.placed => l10n.orderStatusPlaced,
+    OrderStatus.processing => l10n.orderActionProcess,
+    OrderStatus.dispatched => l10n.orderActionDispatch,
+    OrderStatus.outForDelivery => l10n.orderActionOutForDelivery,
+    OrderStatus.delivered => l10n.orderActionDeliver,
+    OrderStatus.cancelled => l10n.cancelAndRefund,
+  };
+
+  IconData get icon => switch (this) {
+    OrderStatus.placed => Icons.receipt_long_outlined,
+    OrderStatus.processing => Icons.inventory_2_outlined,
+    OrderStatus.dispatched => Icons.local_shipping_outlined,
+    OrderStatus.outForDelivery => Icons.delivery_dining_outlined,
+    OrderStatus.delivered => Icons.home_outlined,
+    OrderStatus.cancelled => Icons.cancel_outlined,
+  };
+
+  /// Background and foreground of the status chip.
   (Color, Color) get colors => switch (this) {
-    OrderStatus.paid => (AppColors.accentTint, AppColors.accent),
+    OrderStatus.placed => (AppColors.accentTint, AppColors.accent),
     OrderStatus.processing => (
       const Color(0xFFFFF4DB),
       const Color(0xFF8A5A00),
     ),
-    OrderStatus.shipped => (const Color(0xFFE6F1FB), const Color(0xFF1E5A8C)),
+    OrderStatus.dispatched => (
+      const Color(0xFFE6F1FB),
+      const Color(0xFF1E5A8C),
+    ),
+    OrderStatus.outForDelivery => (
+      const Color(0xFFEDE7FB),
+      const Color(0xFF5B3BA8),
+    ),
     OrderStatus.delivered => (const Color(0xFFE5F4EA), const Color(0xFF1F6B3A)),
     OrderStatus.cancelled => (AppColors.errorTint, AppColors.error),
   };
@@ -344,6 +385,153 @@ class ShopperPageScaffold extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: bottomBar,
+    );
+  }
+}
+
+/// The order's journey from placed to delivered: each step with when it
+/// happened, the current one highlighted. A cancelled order shows the steps
+/// it reached, then the cancellation and refund.
+class OrderTimeline extends StatelessWidget {
+  const OrderTimeline({required this.order, super.key});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final refund = formatCents(context, order.totals.totalCents);
+    final cancelled = order.status == OrderStatus.cancelled;
+    final steps = [
+      for (final status in OrderStatus.journey)
+        if (!cancelled || order.reachedAt(status) != null) status,
+      if (cancelled) OrderStatus.cancelled,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          _TimelineStep(
+            status: steps[i],
+            reachedAt: order.reachedAt(steps[i]),
+            isCurrent: steps[i] == order.status,
+            isLast: i == steps.length - 1,
+            detail: steps[i].detail(l10n, refund: refund),
+          ),
+      ],
+    );
+  }
+}
+
+class _TimelineStep extends StatelessWidget {
+  const _TimelineStep({
+    required this.status,
+    required this.reachedAt,
+    required this.isCurrent,
+    required this.isLast,
+    required this.detail,
+  });
+
+  final OrderStatus status;
+  final DateTime? reachedAt;
+  final bool isCurrent;
+  final bool isLast;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final reachedAt = this.reachedAt;
+    final reached = reachedAt != null;
+    final (tint, color) = status.colors;
+    final dotColor = reached ? color : AppColors.border;
+
+    return Semantics(
+      container: true,
+      label: [
+        status.label(l10n),
+        if (reached)
+          formatOrderDate(context, reachedAt)
+        else
+          l10n.orderStepPending,
+      ].join(', '),
+      excludeSemantics: true,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 36,
+              child: Column(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: reached ? tint : AppColors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: dotColor,
+                        width: isCurrent ? 2 : 1,
+                      ),
+                    ),
+                    child: Icon(
+                      reached && !isCurrent ? Icons.check_rounded : status.icon,
+                      size: 17,
+                      color: reached ? color : AppColors.inkTertiary,
+                    ),
+                  ),
+                  if (!isLast)
+                    Expanded(
+                      child: Container(
+                        width: 2,
+                        margin: const EdgeInsets.symmetric(vertical: 2),
+                        color: reached
+                            ? color.withValues(alpha: 0.5)
+                            : AppColors.border,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: 5,
+                  bottom: isLast ? 0 : AppSpacing.md,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      status.label(l10n),
+                      style: textTheme.labelLarge?.copyWith(
+                        color: reached ? AppColors.ink : AppColors.inkTertiary,
+                        fontWeight: isCurrent ? FontWeight.w700 : null,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      reached
+                          ? formatOrderDate(context, reachedAt)
+                          : l10n.orderStepPending,
+                      style: textTheme.bodySmall,
+                    ),
+                    if (isCurrent) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(detail, style: textTheme.bodyMedium),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

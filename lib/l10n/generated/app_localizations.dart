@@ -1582,11 +1582,11 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signIn;
 
-  /// Order status.
+  /// Order status: paid and waiting for the store to start on it.
   ///
   /// In en, this message translates to:
-  /// **'Paid'**
-  String get orderStatusPaid;
+  /// **'Placed'**
+  String get orderStatusPlaced;
 
   /// Order status.
   ///
@@ -1594,11 +1594,17 @@ abstract class AppLocalizations {
   /// **'Processing'**
   String get orderStatusProcessing;
 
-  /// Order status.
+  /// Order status: handed to the courier.
   ///
   /// In en, this message translates to:
-  /// **'Shipped'**
-  String get orderStatusShipped;
+  /// **'Dispatched'**
+  String get orderStatusDispatched;
+
+  /// Order status: with the courier, arriving today.
+  ///
+  /// In en, this message translates to:
+  /// **'Out for delivery'**
+  String get orderStatusOutForDelivery;
 
   /// Order status.
   ///
@@ -1611,6 +1617,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelled'**
   String get orderStatusCancelled;
+
+  /// Heading of an order's tracking timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Order progress'**
+  String get orderProgressSection;
+
+  /// Timeline text under the Placed step.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ve received your order and payment.'**
+  String get orderStepPlacedDetail;
+
+  /// Timeline text under the Processing step.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re picking and packing your items.'**
+  String get orderStepProcessingDetail;
+
+  /// Timeline text under the Dispatched step.
+  ///
+  /// In en, this message translates to:
+  /// **'Your parcel is with our courier.'**
+  String get orderStepDispatchedDetail;
+
+  /// Timeline text under the Out for delivery step.
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving today.'**
+  String get orderStepOutForDeliveryDetail;
+
+  /// Timeline text under the Delivered step.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered. Enjoy your purchase!'**
+  String get orderStepDeliveredDetail;
+
+  /// Timeline text for a cancelled order.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled. {amount} was refunded to your card.'**
+  String orderStepCancelledDetail(String amount);
+
+  /// Timeline text for a step the order hasn't reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get orderStepPending;
+
+  /// Admin button: move a placed order to processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Start processing'**
+  String get orderActionProcess;
+
+  /// Admin button: the parcel was handed to the courier.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as dispatched'**
+  String get orderActionDispatch;
+
+  /// Admin button: the courier is delivering it today.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark out for delivery'**
+  String get orderActionOutForDelivery;
+
+  /// Admin button: the customer received the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as delivered'**
+  String get orderActionDeliver;
 
   /// Screen-reader label while orders load.
   ///
@@ -1689,12 +1767,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get statusSection;
-
-  /// Moves an order to the next status.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as {status}'**
-  String markOrderAs(String status);
 
   /// Cancels an order.
   ///

@@ -5,6 +5,7 @@ import 'package:loom_group/admin/routing/admin_routes.dart';
 import 'package:loom_group/core/config/backend_capabilities.dart';
 import 'package:loom_group/features/orders/data/repositories/test_payment_gateway.dart';
 import 'package:loom_group/features/orders/domain/entities/order.dart';
+import 'package:loom_group/features/orders/presentation/widgets/order_widgets.dart';
 
 import '../helpers/admin_test_dependencies.dart';
 import '../helpers/fake_admin_backend.dart';
@@ -20,7 +21,7 @@ void main() {
   final paid = buildOrder(id: 'paid0001', createdAt: DateTime(2026, 12, 3));
   final shipped = buildOrder(
     id: 'ship0002',
-    status: OrderStatus.shipped,
+    status: OrderStatus.dispatched,
     createdAt: DateTime(2026, 12, 2),
     transactionId: 'test_ch_2',
   );
@@ -73,7 +74,7 @@ void main() {
     // The fake ignores the filter, so check the chip instead of the rows.
     final shippedChip = find.widgetWithText(
       ChoiceChip,
-      testL10n.orderStatusShipped,
+      testL10n.orderStatusDispatched,
     );
     await tester.tap(shippedChip);
     await tester.pumpAndSettle();
@@ -81,7 +82,7 @@ void main() {
     expect(chip.selected, isTrue);
   });
 
-  testWidgets('an admin fulfils an order, and the list follows', (
+  testWidgets('an admin takes an order from placed to delivered', (
     tester,
   ) async {
     await signInAt(tester, AdminRoutes.orders);
@@ -89,21 +90,38 @@ void main() {
     await tapText(tester, paid.number);
     expect(find.text(testL10n.orderNumberLabel(paid.number)), findsOneWidget);
     expect(find.text(paid.customerEmail), findsWidgets);
+    expect(find.text(testL10n.orderProgressSection), findsOneWidget);
 
-    await tapText(tester, testL10n.markOrderAs(testL10n.orderStatusProcessing));
-    expect(orders.stored[paid.id]!.status, OrderStatus.processing);
-    expect(
-      find.text(testL10n.orderStatusUpdated(testL10n.orderStatusProcessing)),
-      findsOneWidget,
-    );
-    // Now it can ship, or still be cancelled.
-    expect(
-      find.text(testL10n.markOrderAs(testL10n.orderStatusShipped)),
-      findsOneWidget,
-    );
+    // Each step offers only what may come next.
+    final steps = [
+      (testL10n.orderActionProcess, OrderStatus.processing),
+      (testL10n.orderActionDispatch, OrderStatus.dispatched),
+      (testL10n.orderActionOutForDelivery, OrderStatus.outForDelivery),
+      (testL10n.orderActionDeliver, OrderStatus.delivered),
+    ];
+    for (final (action, status) in steps) {
+      await tapText(tester, action);
+      expect(orders.stored[paid.id]!.status, status);
+      expect(
+        find.text(testL10n.orderStatusUpdated(status.label(testL10n))),
+        findsOneWidget,
+      );
+      expect(
+        find.text(testL10n.cancelAndRefund),
+        status.isCancellable ? findsOneWidget : findsNothing,
+      );
+      ScaffoldMessenger.of(
+        tester.element(find.byType(Scaffold).first),
+      ).removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
 
+    expect(find.text(testL10n.orderFinalNotice), findsOneWidget);
+    expect(orders.stored[paid.id]!.statusTimes.keys, OrderStatus.journey);
+
+    // The list shows the new status without reloading.
     await tapText(tester, testL10n.backToOrders);
-    expect(find.text(testL10n.orderStatusProcessing), findsWidgets);
+    expect(find.text(testL10n.orderStatusDelivered), findsWidgets);
   });
 
   testWidgets('cancelling asks first, then refunds the customer', (
@@ -116,7 +134,7 @@ void main() {
 
     // Keeping the order changes nothing.
     await tapText(tester, testL10n.keepOrder);
-    expect(orders.stored[paid.id]!.status, OrderStatus.paid);
+    expect(orders.stored[paid.id]!.status, OrderStatus.placed);
     expect(payments.refunded, isEmpty);
 
     await tapText(tester, testL10n.cancelAndRefund);

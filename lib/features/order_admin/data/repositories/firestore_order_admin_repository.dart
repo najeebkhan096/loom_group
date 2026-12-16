@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
 import '../../../../core/errors/failures.dart';
 import '../../../../core/firebase/loom_firebase.dart';
 import '../../../../core/utils/result.dart';
+import '../../../orders/data/models/order_codecs.dart';
 import '../../../orders/data/models/order_model.dart';
 import '../../../orders/data/repositories/firestore_order_repository.dart';
 import '../../../orders/domain/entities/order.dart';
@@ -42,11 +43,10 @@ class FirestoreOrderAdminRepository implements OrderAdminRepository {
         final snapshot = await transaction.get(document);
         final stored = snapshot.data();
         if (stored == null) return _StatusWrite.missing;
-        if (stored['status'] != order.status.name) return _StatusWrite.stale;
-        transaction.update(document, {
-          'status': status.name,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
+        if (OrderStatusCodec.decode(stored['status']) != order.status) {
+          return _StatusWrite.stale;
+        }
+        transaction.update(document, OrderModel.statusUpdate(status));
         return _StatusWrite.written;
       }),
     );

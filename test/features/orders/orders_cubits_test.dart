@@ -239,12 +239,12 @@ void main() {
       addTearDown(cubit.close);
 
       final firstLoad = cubit.load();
-      await cubit.filterByStatus(OrderStatus.shipped);
+      await cubit.filterByStatus(OrderStatus.dispatched);
       slow.complete(Success(OrderPage(orders: first)));
       await firstLoad;
 
       expect(cubit.state.orders, second);
-      expect(cubit.state.status, OrderStatus.shipped);
+      expect(cubit.state.status, OrderStatus.dispatched);
       expect(pending, isEmpty);
     });
 
@@ -255,10 +255,10 @@ void main() {
       addTearDown(updates.close);
       await cubit.load();
 
-      updates.add(first.first.withStatus(OrderStatus.shipped, testNow));
+      updates.add(first.first.withStatus(OrderStatus.dispatched, testNow));
       await Future<void>.delayed(Duration.zero);
 
-      expect(cubit.state.orders.first.status, OrderStatus.shipped);
+      expect(cubit.state.orders.first.status, OrderStatus.dispatched);
     });
 
     test('an update leaves a filtered list it no longer matches', () async {
@@ -266,7 +266,7 @@ void main() {
         (request) async => Success(OrderPage(orders: first)),
       );
       addTearDown(cubit.close);
-      await cubit.filterByStatus(OrderStatus.paid);
+      await cubit.filterByStatus(OrderStatus.placed);
 
       cubit.replace(first.first.withStatus(OrderStatus.processing, testNow));
 
@@ -276,7 +276,7 @@ void main() {
 
   group('OrderDetailCubit', () {
     test('shows the preview at once, then the latest', () async {
-      final latest = buildOrder(status: OrderStatus.shipped);
+      final latest = buildOrder(status: OrderStatus.dispatched);
       final cubit = OrderDetailCubit((id) async => Success(latest));
       addTearDown(cubit.close);
 

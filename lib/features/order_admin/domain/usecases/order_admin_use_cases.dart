@@ -58,9 +58,7 @@ class UpdateOrderStatus {
 
   Future<Result<Order>> call(Order order, OrderStatus status) async {
     if (!order.status.canMoveTo(status)) {
-      return FailureResult(
-        InvalidInputFailure('${order.status.name} → ${status.name}'),
-      );
+      return FailureResult(InvalidInputFailure('${order.status} → $status'));
     }
 
     if (status == OrderStatus.cancelled) {

@@ -164,7 +164,7 @@ void main() {
     await tapVisible(tester, find.text(testL10n.viewMyOrders));
     expect(router.state.uri.path, AppRoutes.order(order.id));
     expect(find.text(testL10n.orderNumberLabel(order.number)), findsOneWidget);
-    expect(find.text(testL10n.orderStatusPaid), findsWidgets);
+    expect(find.text(testL10n.orderStatusPlaced), findsWidgets);
 
     // The cart was emptied.
     await tapVisible(tester, find.byTooltip(testL10n.back).first);

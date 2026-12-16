@@ -94,8 +94,8 @@ service cloud.firestore {
     function orderFields() {
       return ['customerId', 'customerEmail', 'lines', 'itemCount',
               'subtotalCents', 'shippingCents', 'totalCents', 'currency',
-              'shippingAddress', 'payment', 'status', 'createdAt',
-              'updatedAt'];
+              'shippingAddress', 'payment', 'status', 'statusTimes',
+              'createdAt', 'updatedAt'];
     }
 
     // The shape of a new order. Line prices can't be checked against the
@@ -119,16 +119,30 @@ service cloud.firestore {
         && data.payment.last4 is string && data.payment.last4.size() == 4
         && data.payment.transactionId is string
         && data.payment.transactionId.size() > 0
-        && data.status == 'paid'
+        && data.status == 'placed'
+        && data.statusTimes is map
+        && data.statusTimes.keys().hasOnly(['placed'])
+        && data.statusTimes.placed == request.time
         && data.createdAt == request.time
         && data.updatedAt == request.time;
     }
 
-    // Mirrors OrderStatus.nextStatuses in the app.
+    // Mirrors OrderStatus.nextStatuses in the app, with the keys of
+    // OrderStatusCodec. Delivered and cancelled orders are final.
     function canMoveOrder(from, to) {
-      return (from == 'paid' && to in ['processing', 'cancelled'])
-        || (from == 'processing' && to in ['shipped', 'cancelled'])
-        || (from == 'shipped' && to == 'delivered');
+      return (from == 'placed' && to in ['processing', 'cancelled'])
+        || (from == 'processing' && to in ['dispatched', 'cancelled'])
+        || (from == 'dispatched' && to in ['out_for_delivery', 'delivered'])
+        || (from == 'out_for_delivery' && to == 'delivered');
+    }
+
+    // A status change also stamps, in the tracking history, when the order
+    // reached the new status, and changes nothing else there.
+    function stampsStatusTime(before, after) {
+      return after.statusTimes is map
+        && after.statusTimes.diff(before.statusTimes).affectedKeys()
+             .hasOnly([after.status])
+        && after.statusTimes[after.status] == request.time;
     }
 
     match /orders/{orderId} {
@@ -140,8 +154,9 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'updatedAt'])
+             .hasOnly(['status', 'statusTimes', 'updatedAt'])
         && canMoveOrder(resource.data.status, request.resource.data.status)
+        && stampsStatusTime(resource.data, request.resource.data)
         && request.resource.data.updatedAt == request.time;
 
       allow delete: if false;

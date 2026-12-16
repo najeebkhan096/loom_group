@@ -24,4 +24,8 @@ class UnconnectedOrderRepository implements OrderRepository {
     String customerId,
     String orderId,
   ) async => const FailureResult(OrderNotFoundFailure());
+
+  @override
+  Stream<Result<Order>> watchCustomerOrder(String customerId, String orderId) =>
+      Stream.value(const FailureResult(OrderNotFoundFailure()));
 }

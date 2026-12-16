@@ -226,13 +226,7 @@ class _StatusButton extends StatelessWidget {
             dimension: 18,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
-        : Icon(switch (status) {
-            OrderStatus.processing => Icons.inventory_outlined,
-            OrderStatus.shipped => Icons.local_shipping_outlined,
-            OrderStatus.delivered => Icons.task_alt_rounded,
-            OrderStatus.cancelled => Icons.undo_rounded,
-            OrderStatus.paid => Icons.payments_outlined,
-          }, size: 18);
+        : Icon(status.icon, size: 18);
 
     if (status == OrderStatus.cancelled) {
       return OutlinedButton.icon(
@@ -242,13 +236,13 @@ class _StatusButton extends StatelessWidget {
         ),
         onPressed: onPressed,
         icon: icon,
-        label: Text(l10n.cancelAndRefund),
+        label: Text(status.action(l10n)),
       );
     }
     return FilledButton.icon(
       onPressed: onPressed,
       icon: icon,
-      label: Text(l10n.markOrderAs(status.label(l10n))),
+      label: Text(status.action(l10n)),
     );
   }
 }

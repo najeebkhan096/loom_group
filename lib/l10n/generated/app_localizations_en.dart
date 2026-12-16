@@ -909,19 +909,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
-  String get orderStatusPaid => 'Paid';
+  String get orderStatusPlaced => 'Placed';
 
   @override
   String get orderStatusProcessing => 'Processing';
 
   @override
-  String get orderStatusShipped => 'Shipped';
+  String get orderStatusDispatched => 'Dispatched';
+
+  @override
+  String get orderStatusOutForDelivery => 'Out for delivery';
 
   @override
   String get orderStatusDelivered => 'Delivered';
 
   @override
   String get orderStatusCancelled => 'Cancelled';
+
+  @override
+  String get orderProgressSection => 'Order progress';
+
+  @override
+  String get orderStepPlacedDetail => 'We’ve received your order and payment.';
+
+  @override
+  String get orderStepProcessingDetail =>
+      'We’re picking and packing your items.';
+
+  @override
+  String get orderStepDispatchedDetail => 'Your parcel is with our courier.';
+
+  @override
+  String get orderStepOutForDeliveryDetail => 'Arriving today.';
+
+  @override
+  String get orderStepDeliveredDetail => 'Delivered. Enjoy your purchase!';
+
+  @override
+  String orderStepCancelledDetail(String amount) {
+    return 'Cancelled. $amount was refunded to your card.';
+  }
+
+  @override
+  String get orderStepPending => 'Not yet';
+
+  @override
+  String get orderActionProcess => 'Start processing';
+
+  @override
+  String get orderActionDispatch => 'Mark as dispatched';
+
+  @override
+  String get orderActionOutForDelivery => 'Mark out for delivery';
+
+  @override
+  String get orderActionDeliver => 'Mark as delivered';
 
   @override
   String get loadingOrders => 'Loading orders';
@@ -963,11 +1005,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusSection => 'Status';
-
-  @override
-  String markOrderAs(String status) {
-    return 'Mark as $status';
-  }
 
   @override
   String get cancelAndRefund => 'Cancel and refund';

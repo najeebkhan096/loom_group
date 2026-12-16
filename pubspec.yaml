@@ -47,6 +47,8 @@ dev_dependencies:
   # without a network or a real project.
   fake_cloud_firestore: ^4.5.0
   firebase_auth_mocks: ^0.16.0
+  integration_test:
+    sdk: flutter
 
 flutter:
   uses-material-design: true

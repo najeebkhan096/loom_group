@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart' hide Order;
@@ -10,6 +11,7 @@ import '../../../../core/utils/result.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_page.dart';
 import '../../domain/repositories/order_repository.dart';
+import '../models/order_codecs.dart';
 import '../models/order_model.dart';
 
 /// [OrderRepository] backed by the `orders` collection.
@@ -44,15 +46,61 @@ class FirestoreOrderRepository implements OrderRepository {
   );
 
   @override
-  Future<Result<Order>> getCustomerOrder(String customerId, String orderId) =>
-      guardOrders(() async {
-        final snapshot = await _orders.doc(orderId).get();
-        final data = snapshot.data();
-        if (data == null || data['customerId'] != customerId) {
-          throw const _OrderNotFound();
-        }
-        return OrderModel.fromJson(snapshot.id, data);
-      });
+  Future<Result<Order>> getCustomerOrder(
+    String customerId,
+    String orderId,
+  ) async {
+    final result = await guardOrders(() async {
+      final snapshot = await _orders.doc(orderId).get();
+      return _ownOrder(customerId, snapshot);
+    });
+    return _hideOthersOrders(result);
+  }
+
+  @override
+  Stream<Result<Order>> watchCustomerOrder(String customerId, String orderId) =>
+      _orders
+          .doc(orderId)
+          .snapshots()
+          .asyncMap(
+            (snapshot) =>
+                guardOrders(() async => _ownOrder(customerId, snapshot)),
+          )
+          .transform(
+            StreamTransformer.fromHandlers(
+              handleData: (result, sink) => sink.add(_hideOthersOrders(result)),
+              handleError: (Object error, _, sink) => sink.add(
+                _hideOthersOrders(
+                  FailureResult(
+                    error is FirebaseException
+                        ? failureFromFirebase(error)
+                        : UnexpectedFailure(error.toString()),
+                  ),
+                ),
+              ),
+            ),
+          );
+
+  /// The order in [snapshot] if it is [customerId]'s.
+  static Order _ownOrder(
+    String customerId,
+    DocumentSnapshot<Map<String, dynamic>> snapshot,
+  ) {
+    final data = snapshot.data();
+    if (data == null || data['customerId'] != customerId) {
+      throwOrderNotFound();
+    }
+    return OrderModel.fromJson(snapshot.id, data);
+  }
+
+  /// The rules refuse to read someone else's order. To the shopper that
+  /// order simply doesn't exist: never confirm that an id is in use.
+  static Result<Order> _hideOthersOrders(Result<Order> result) =>
+      switch (result) {
+        FailureResult(failure: PermissionDeniedFailure()) =>
+          const FailureResult(OrderNotFoundFailure()),
+        _ => result,
+      };
 }
 
 /// Reads one page of [query], newest first, optionally only in the
@@ -67,7 +115,10 @@ Future<OrderPage> readOrderPage(
   var ordered = query;
   final status = request.status;
   if (status != null) {
-    ordered = ordered.where('status', isEqualTo: status.name);
+    ordered = ordered.where(
+      'status',
+      isEqualTo: OrderStatusCodec.encode(status),
+    );
   }
   final after = request.after;
   if (after != null) {
