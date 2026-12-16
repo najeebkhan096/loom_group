@@ -1738,6 +1738,12 @@ abstract class AppLocalizations {
   /// **'Orders'**
   String get backToOrders;
 
+  /// Tooltip of the admin's button that reloads the order list.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh orders'**
+  String get refreshOrders;
+
   /// Empty admin orders list.
   ///
   /// In en, this message translates to:

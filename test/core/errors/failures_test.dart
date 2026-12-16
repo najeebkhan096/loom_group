@@ -34,10 +34,28 @@ void main() {
         TooManyAttemptsFailure() => 'throttled',
         EmailInUseFailure() => 'email in use',
         InvalidInputFailure() => 'input',
+        PaymentDeclinedFailure() => 'declined',
+        OrderNotFoundFailure() => 'no-order',
+        ConflictFailure() => 'conflict',
         UnexpectedFailure() => 'unexpected',
       };
 
       expect(describe(const ProductNotFoundFailure(3)), 'not-found');
+    });
+
+    test('PaymentDeclinedFailure compares by reason', () {
+      expect(
+        const PaymentDeclinedFailure(PaymentDeclineReason.expiredCard),
+        equals(const PaymentDeclinedFailure(PaymentDeclineReason.expiredCard)),
+      );
+      expect(
+        const PaymentDeclinedFailure(PaymentDeclineReason.declined),
+        isNot(
+          equals(
+            const PaymentDeclinedFailure(PaymentDeclineReason.incorrectCvc),
+          ),
+        ),
+      );
     });
   });
 }

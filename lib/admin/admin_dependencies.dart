@@ -8,6 +8,7 @@ import '../core/config/backend_capabilities.dart';
 import '../core/di/injection_container.dart';
 import '../features/admin_auth/admin_auth_dependencies.dart';
 import '../features/catalogue_admin/catalogue_admin_dependencies.dart';
+import '../features/order_admin/order_admin_dependencies.dart';
 
 /// Builds the admin's object graph. Call once, before `runApp`, and after
 /// `LoomFirebase.initialize()` when [AppConfig.backend] is Firebase.
@@ -44,4 +45,5 @@ void configureAdminDependencies({
   );
   registerAdminAuthDependencies(container, config: appConfig);
   registerCatalogueAdminDependencies(container, config: appConfig);
+  registerOrderAdminDependencies(container, config: appConfig);
 }

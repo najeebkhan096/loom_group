@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
@@ -17,15 +19,28 @@ typedef OrderPageLoader =
 ///
 /// Only the newest request counts: a page that arrives after the filter
 /// changed or the list reloaded is dropped.
+///
+/// Orders published on [updates], for example after an admin changed a
+/// status on the details screen, replace their stale copy in the list.
 class OrderListCubit extends Cubit<OrderListState> {
   OrderListCubit(
     this._loadPage, {
     this.pageSize = OrderPageRequest.defaultPageSize,
-  }) : super(const OrderListState());
+    Stream<Order>? updates,
+  }) : super(const OrderListState()) {
+    _updates = updates?.listen(replace);
+  }
 
   final OrderPageLoader _loadPage;
   final int pageSize;
+  StreamSubscription<Order>? _updates;
   int _generation = 0;
+
+  @override
+  Future<void> close() async {
+    await _updates?.cancel();
+    return super.close();
+  }
 
   /// Loads the first page, for [status] when given (`null` for all).
   Future<void> load({OrderStatus? status}) =>

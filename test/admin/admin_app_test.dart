@@ -299,7 +299,7 @@ void main() {
     }
 
     testWidgets('an unknown page shows page not found', (tester) async {
-      await pumpAdmin(tester, location: '/orders');
+      await pumpAdmin(tester, location: '/reports');
       await startPreview(tester);
 
       expect(find.text(testL10n.pageNotFoundTitle), findsOneWidget);

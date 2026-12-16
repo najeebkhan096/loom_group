@@ -57,19 +57,27 @@ class FirestoreOrderRepository implements OrderRepository {
 
 /// Reads one page of [query], newest first, optionally only in the
 /// requested status. Shared by the shopper's and the admin's order lists.
+///
+/// Pages continue after the last order's server timestamp, which has
+/// microsecond precision, so two orders practically never share one.
 Future<OrderPage> readOrderPage(
   Query<Map<String, dynamic>> query,
   OrderPageRequest request,
 ) async {
-  var ordered = query.orderBy('createdAt', descending: true);
+  var ordered = query;
   final status = request.status;
   if (status != null) {
     ordered = ordered.where('status', isEqualTo: status.name);
   }
   final after = request.after;
   if (after != null) {
-    ordered = ordered.startAfter([Timestamp.fromDate(after.createdAt)]);
+    // The same as `startAfter` for this one-field, newest-first order.
+    ordered = ordered.where(
+      'createdAt',
+      isLessThan: Timestamp.fromDate(after.createdAt),
+    );
   }
+  ordered = ordered.orderBy('createdAt', descending: true);
   final snapshot = await ordered.limit(request.pageSize).get();
 
   final orders = <Order>[];

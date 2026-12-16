@@ -18,6 +18,14 @@ abstract final class AdminRoutes {
 
   static String editProduct(int id) => '/products/$id/edit';
 
+  static const String orders = '/orders';
+  static const String orderIdParam = 'orderId';
+
+  /// Relative to [orders].
+  static const String orderDetailsSegment = ':$orderIdParam';
+
+  static String order(String id) => '$orders/${Uri.encodeComponent(id)}';
+
   /// Query parameter that remembers where to go after signing in.
   static const String fromParam = 'from';
 }

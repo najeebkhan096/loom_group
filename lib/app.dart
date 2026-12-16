@@ -7,11 +7,12 @@ import 'core/l10n/l10n.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/account/presentation/bloc/account_session/account_session_cubit.dart';
+import 'features/orders/presentation/bloc/cart/cart_cubit.dart';
 
 /// Root widget of the Loom Group application.
 ///
-/// It owns the router and the shopper's account session for the app's
-/// lifetime. Dependencies must already be configured, which `main` does
+/// It owns the router, the shopper's account session and their cart for
+/// the app's lifetime. Dependencies must already be configured, which `main` does
 /// before calling `runApp`.
 class LoomApp extends StatefulWidget {
   const LoomApp({this.router, super.key});
@@ -34,8 +35,11 @@ class _LoomAppState extends State<LoomApp> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<AccountSessionCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<AccountSessionCubit>()),
+        BlocProvider(create: (_) => sl<CartCubit>()..load()),
+      ],
       child: MaterialApp.router(
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,

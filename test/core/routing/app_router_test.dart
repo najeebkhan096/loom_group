@@ -19,6 +19,11 @@ void main() {
       expect(AppRoutes.product(7), '/products/7');
     });
 
+    test('builds order locations, escaping the id', () {
+      expect(AppRoutes.order('abc123'), '/orders/abc123');
+      expect(AppRoutes.order('a/b'), '/orders/a%2Fb');
+    });
+
     test('parses plain positive ids', () {
       expect(AppRoutes.parseProductId('7'), 7);
       expect(AppRoutes.parseProductId('20'), 20);
@@ -166,7 +171,7 @@ void main() {
     });
 
     testWidgets('an unknown location shows page not found', (tester) async {
-      final router = await pumpRouter(tester, location: '/checkout');
+      final router = await pumpRouter(tester, location: '/wishlist');
 
       expect(find.text(testL10n.pageNotFoundTitle), findsOneWidget);
 

@@ -12,6 +12,12 @@ import 'package:loom_group/features/catalogue_admin/data/repositories/firestore_
 import 'package:loom_group/features/catalogue_admin/data/repositories/unconnected_product_admin_repository.dart';
 import 'package:loom_group/features/catalogue_admin/domain/repositories/product_admin_repository.dart';
 import 'package:loom_group/features/catalogue_admin/domain/usecases/import_starter_catalogue.dart';
+import 'package:loom_group/features/order_admin/data/repositories/firestore_order_admin_repository.dart';
+import 'package:loom_group/features/order_admin/data/repositories/unconnected_order_admin_repository.dart';
+import 'package:loom_group/features/order_admin/domain/repositories/order_admin_repository.dart';
+import 'package:loom_group/features/order_admin/domain/usecases/order_admin_use_cases.dart';
+import 'package:loom_group/features/orders/data/repositories/test_payment_gateway.dart';
+import 'package:loom_group/features/orders/domain/repositories/payment_gateway.dart';
 import 'package:loom_group/features/products/data/repositories/firestore_product_repository.dart';
 import 'package:loom_group/features/products/data/repositories/local_product_repository.dart';
 import 'package:loom_group/features/products/domain/repositories/product_repository.dart';
@@ -47,6 +53,10 @@ void main() {
       isA<LocalProductRepository>(),
     );
     expect(getIt<ImportStarterCatalogue>(), isA<ImportStarterCatalogue>());
+    expect(getIt<OrderAdminRepository>(), isA<FirestoreOrderAdminRepository>());
+    // Test mode: no real card is ever charged or refunded.
+    expect(getIt<PaymentGateway>(), isA<TestPaymentGateway>());
+    expect(getIt<UpdateOrderStatus>(), isA<UpdateOrderStatus>());
   });
 
   test('with the bundled catalogue, nothing touches Firebase', () {
@@ -63,6 +73,10 @@ void main() {
     );
     expect(getIt<AdminAuthRepository>(), isA<UnconnectedAdminAuthRepository>());
     expect(getIt<BackendCapabilities>(), BackendCapabilities.none);
+    expect(
+      getIt<OrderAdminRepository>(),
+      isA<UnconnectedOrderAdminRepository>(),
+    );
   });
 
   test('LOOM_BACKEND values', () {

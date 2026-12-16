@@ -21,22 +21,29 @@ import '../widgets/account_button.dart';
 /// session comes from above the router.
 ///
 /// [onSignedIn] runs when the shopper signs in here, typically to return
-/// to where they were.
+/// to where they were. [onViewOrders], when given, adds a link to the
+/// shopper's orders to the profile.
 class AccountPage extends StatelessWidget {
   const AccountPage({
     required this.onBack,
     required this.onSignedIn,
+    this.onViewOrders,
     super.key,
   });
 
   final VoidCallback onBack;
   final ValueChanged<Customer> onSignedIn;
+  final VoidCallback? onViewOrders;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<AccountFormCubit>(),
-      child: AccountView(onBack: onBack, onSignedIn: onSignedIn),
+      child: AccountView(
+        onBack: onBack,
+        onSignedIn: onSignedIn,
+        onViewOrders: onViewOrders,
+      ),
     );
   }
 }
@@ -48,11 +55,13 @@ class AccountView extends StatelessWidget {
   const AccountView({
     required this.onBack,
     required this.onSignedIn,
+    this.onViewOrders,
     super.key,
   });
 
   final VoidCallback onBack;
   final ValueChanged<Customer> onSignedIn;
+  final VoidCallback? onViewOrders;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +84,10 @@ class AccountView extends StatelessWidget {
               semanticsLabel: l10n.accountWorking,
             ),
           ),
-          AccountSignedIn(:final customer) => _Profile(customer: customer),
+          AccountSignedIn(:final customer) => _Profile(
+            customer: customer,
+            onViewOrders: onViewOrders,
+          ),
           AccountSignedOut() => const _AccountForm(),
         },
       ),
@@ -115,9 +127,10 @@ class _Body extends StatelessWidget {
 }
 
 class _Profile extends StatefulWidget {
-  const _Profile({required this.customer});
+  const _Profile({required this.customer, this.onViewOrders});
 
   final Customer customer;
+  final VoidCallback? onViewOrders;
 
   @override
   State<_Profile> createState() => _ProfileState();
@@ -178,6 +191,14 @@ class _ProfileState extends State<_Profile> {
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
+          if (widget.onViewOrders case final onViewOrders?) ...[
+            FilledButton.icon(
+              onPressed: onViewOrders,
+              icon: const Icon(Icons.receipt_long_outlined, size: 20),
+              label: Text(l10n.myOrdersTitle),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           OutlinedButton.icon(
             onPressed: _signingOut ? null : _signOut,
             icon: const Icon(Icons.logout_rounded, size: 20),

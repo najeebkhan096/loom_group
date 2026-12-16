@@ -82,12 +82,15 @@ void main() {
       File('lib/app.dart'),
       ...dartFilesIn('lib/core'),
       ...dartFilesIn('lib/features/products'),
+      ...dartFilesIn('lib/features/account'),
+      ...dartFilesIn('lib/features/orders'),
     ];
 
     final found = violations(shopperFiles, const [
       '/admin/',
       'admin_auth/',
       'catalogue_admin/',
+      'order_admin/',
       'main_admin',
     ]);
 

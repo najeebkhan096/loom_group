@@ -656,6 +656,8 @@
   "@orderFinalNotice": {"description": "Shown for delivered or cancelled orders."},
   "backToOrders": "Orders",
   "@backToOrders": {"description": "Back link to the orders list."},
+  "refreshOrders": "Refresh orders",
+  "@refreshOrders": {"description": "Tooltip of the admin's button that reloads the order list."},
   "ordersEmptyAdmin": "No orders match. New orders appear here as customers check out.",
   "@ordersEmptyAdmin": {"description": "Empty admin orders list."},
   "statOrders": "Orders",

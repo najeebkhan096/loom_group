@@ -8,6 +8,12 @@ import 'package:loom_group/features/account/data/repositories/firebase_customer_
 import 'package:loom_group/features/account/data/repositories/unconnected_customer_auth_repository.dart';
 import 'package:loom_group/features/account/domain/repositories/customer_auth_repository.dart';
 import 'package:loom_group/features/account/presentation/bloc/account_session/account_session_cubit.dart';
+import 'package:loom_group/features/orders/data/repositories/firestore_order_repository.dart';
+import 'package:loom_group/features/orders/data/repositories/test_payment_gateway.dart';
+import 'package:loom_group/features/orders/data/repositories/unconnected_order_repository.dart';
+import 'package:loom_group/features/orders/domain/repositories/order_repository.dart';
+import 'package:loom_group/features/orders/domain/repositories/payment_gateway.dart';
+import 'package:loom_group/features/orders/presentation/bloc/cart/cart_cubit.dart';
 import 'package:loom_group/features/products/data/repositories/firestore_product_repository.dart';
 import 'package:loom_group/features/products/domain/repositories/product_repository.dart';
 
@@ -35,6 +41,11 @@ void main() {
         getIt<CustomerAuthRepository>(),
         isA<FirebaseCustomerAuthRepository>(),
       );
+      expect(getIt<OrderRepository>(), isA<FirestoreOrderRepository>());
+      expect(getIt<PaymentGateway>(), isA<TestPaymentGateway>());
+      final cart = getIt<CartCubit>();
+      expect(cart, isNot(same(getIt<CartCubit>())));
+      await cart.close();
       final session = getIt<AccountSessionCubit>();
       expect(session, isNot(same(getIt<AccountSessionCubit>())));
       await session.close();
@@ -52,5 +63,6 @@ void main() {
       getIt<CustomerAuthRepository>(),
       isA<UnconnectedCustomerAuthRepository>(),
     );
+    expect(getIt<OrderRepository>(), isA<UnconnectedOrderRepository>());
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../features/account/account_dependencies.dart';
+import '../../features/orders/orders_dependencies.dart';
 import '../../features/products/products_dependencies.dart';
 import '../config/app_config.dart';
 import '../firebase/loom_firebase.dart';
@@ -17,7 +18,7 @@ import '../firebase/loom_firebase.dart';
 final GetIt sl = GetIt.instance;
 
 /// Builds the shopper app's object graph: the shared registrations plus
-/// shopper accounts. Call once, before `runApp`, and after
+/// shopper accounts, the cart and orders. Call once, before `runApp`, and after
 /// `LoomFirebase.initialize()` when [AppConfig.backend] is Firebase.
 void configureShopperDependencies({
   GetIt? getIt,
@@ -36,6 +37,7 @@ void configureShopperDependencies({
     auth: auth,
   );
   registerAccountDependencies(container, config: appConfig);
+  registerOrdersDependencies(container, config: appConfig);
 }
 
 /// Builds the registrations both apps share: configuration, Firebase and

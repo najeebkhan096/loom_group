@@ -996,6 +996,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToOrders => 'Orders';
 
   @override
+  String get refreshOrders => 'Refresh orders';
+
+  @override
   String get ordersEmptyAdmin =>
       'No orders match. New orders appear here as customers check out.';
 

@@ -14,7 +14,8 @@ import '../routing/admin_routes.dart';
 /// The admin's sections, in navigation order.
 enum AdminDestination {
   dashboard(AdminRoutes.dashboard, Icons.space_dashboard_outlined),
-  products(AdminRoutes.products, Icons.inventory_2_outlined);
+  products(AdminRoutes.products, Icons.inventory_2_outlined),
+  orders(AdminRoutes.orders, Icons.receipt_long_outlined);
 
   const AdminDestination(this.path, this.icon);
 
@@ -34,6 +35,7 @@ enum AdminDestination {
   String label(AppLocalizations l10n) => switch (this) {
     AdminDestination.dashboard => l10n.navDashboard,
     AdminDestination.products => l10n.navProducts,
+    AdminDestination.orders => l10n.navOrders,
   };
 }
 

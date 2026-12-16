@@ -10,6 +10,9 @@ import '../../features/admin_auth/presentation/pages/sign_in_page.dart';
 import '../../features/catalogue_admin/presentation/pages/admin_products_page.dart';
 import '../../features/catalogue_admin/presentation/pages/dashboard_page.dart';
 import '../../features/catalogue_admin/presentation/pages/product_form_page.dart';
+import '../../features/order_admin/presentation/pages/admin_order_detail_page.dart';
+import '../../features/order_admin/presentation/pages/admin_orders_page.dart';
+import '../../features/orders/domain/entities/order.dart';
 import '../widgets/admin_shell.dart';
 import 'admin_redirect.dart';
 import 'admin_routes.dart';
@@ -114,6 +117,35 @@ GoRouter createAdminRouter({
                     onClose: () => closeForm(context),
                   ),
                 ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: AdminRoutes.orders,
+            pageBuilder: (context, state) => section(
+              state,
+              AdminOrdersPage(
+                onOrderSelected: (order) =>
+                    context.go(AdminRoutes.order(order.id), extra: order),
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: AdminRoutes.orderDetailsSegment,
+                pageBuilder: (context, state) {
+                  final extra = state.extra;
+                  return section(
+                    state,
+                    AdminOrderDetailPage(
+                      orderId:
+                          state.pathParameters[AdminRoutes.orderIdParam] ?? '',
+                      preview: extra is Order ? extra : null,
+                      onBack: () => context.canPop()
+                          ? context.pop()
+                          : context.go(AdminRoutes.orders),
+                    ),
+                  );
+                },
               ),
             ],
           ),

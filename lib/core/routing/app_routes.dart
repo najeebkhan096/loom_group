@@ -6,6 +6,23 @@ abstract final class AppRoutes {
   /// The shopper's account: sign in, create an account, or sign out.
   static const String account = '/account';
 
+  /// The shopper's cart.
+  static const String cart = '/cart';
+
+  /// Shipping and payment for the cart. Needs a signed-in shopper.
+  static const String checkout = '/checkout';
+
+  /// The signed-in shopper's order history.
+  static const String orders = '/orders';
+
+  static const String orderIdParam = 'orderId';
+
+  /// One order, relative to [orders].
+  static const String orderDetails = ':$orderIdParam';
+
+  /// Location of the shopper's order with [id].
+  static String order(String id) => '$orders/${Uri.encodeComponent(id)}';
+
   static const String productIdParam = 'id';
 
   /// The details route, relative to [products]. It is nested under the
